@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Heart, ImageOff, Loader2 } from "lucide-react";
+import { Heart, ImageOff, Loader2, ShieldAlert } from "lucide-react";
 import { useAppStore } from "../stores/useAppStore";
 import type { PictureItem } from "../models";
 
@@ -7,6 +7,8 @@ interface MasonryWallProps {
   items: PictureItem[];
   loading?: boolean;
   hasMore?: boolean;
+  filteredOutCount?: number;
+  onShowAllRatings?: () => void;
   onLoadMore?: () => void;
   emptyTitle?: string;
   emptySubtitle?: string;
@@ -23,6 +25,8 @@ export function MasonryWall({
   items,
   loading = false,
   hasMore = false,
+  filteredOutCount = 0,
+  onShowAllRatings,
   onLoadMore,
   emptyTitle = "暂无图片",
   emptySubtitle = "尝试更换图源、调整评级或清空搜索标签",
@@ -110,14 +114,37 @@ export function MasonryWall({
     >
       {items.length === 0 && !loading ? (
         <div className="flex h-[70vh] flex-col items-center justify-center text-center">
-          <div className="acrylic-card flex max-w-sm flex-col items-center rounded-2xl px-8 py-8">
-            <ImageOff className="mb-3 h-10 w-10 text-[var(--text-muted)]" />
-            <div className="text-[15px] font-medium text-[var(--text-primary)]">
-              {emptyTitle}
-            </div>
-            <div className="mt-1.5 text-[12.5px] text-[var(--text-secondary)]">
-              {emptySubtitle}
-            </div>
+          <div className="acrylic-card flex max-w-md flex-col items-center rounded-2xl px-8 py-8">
+            {filteredOutCount > 0 ? (
+              <>
+                <ShieldAlert className="mb-3 h-10 w-10 text-pink-400" />
+                <div className="text-[15px] font-medium text-[var(--text-primary)]">
+                  当前页图片已被安全评级过滤
+                </div>
+                <div className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
+                  已从图源拉取到 {filteredOutCount} 张图片，但在「仅安全评级」模式下全部被隐藏。
+                </div>
+                {onShowAllRatings && (
+                  <button
+                    type="button"
+                    onClick={onShowAllRatings}
+                    className="mt-4 rounded-lg bg-pink-500/90 px-4 py-1.5 text-[12.5px] font-medium text-white shadow transition hover:bg-pink-500"
+                  >
+                    切换为加载全部评级
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <ImageOff className="mb-3 h-10 w-10 text-[var(--text-muted)]" />
+                <div className="text-[15px] font-medium text-[var(--text-primary)]">
+                  {emptyTitle}
+                </div>
+                <div className="mt-1.5 text-[12.5px] text-[var(--text-secondary)]">
+                  {emptySubtitle}
+                </div>
+              </>
+            )}
           </div>
         </div>
       ) : (

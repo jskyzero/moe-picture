@@ -46,6 +46,7 @@ interface AppStore {
   perfModalOpen: boolean;
 
   items: PictureItem[];
+  filteredOutCount: number;
   page: number;
   hasMore: boolean;
   loading: boolean;
@@ -98,6 +99,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
   perfModalOpen: false,
 
   items: [],
+  filteredOutCount: 0,
   page: 0,
   hasMore: true,
   loading: false,
@@ -159,6 +161,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
     set({
       requestSeq: seq,
       items: [],
+      filteredOutCount: 0,
       page: 0,
       hasMore: true,
       loading: true,
@@ -168,8 +171,13 @@ export const useAppStore = create<AppStore>((set, get) => ({
     try {
       const res = await api.fetchPictures(site, searchTag, 1);
       if (get().requestSeq !== seq) return;
+      const hidden =
+        res.items.length === 0 && res.raw_count > 0 && get().config.rating === "Safe"
+          ? res.raw_count
+          : 0;
       set({
         items: res.items,
+        filteredOutCount: hidden,
         page: 1,
         hasMore: res.has_more,
         loading: false,

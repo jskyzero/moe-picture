@@ -558,10 +558,9 @@ pub fn parse_safebooru_xml(body: &str) -> Result<Vec<PictureItem>, String> {
                     }
                 }
 
-                let is_safe = rating.is_empty()
-                    || rating.eq_ignore_ascii_case("s")
-                    || rating.eq_ignore_ascii_case("safe")
-                    || rating.eq_ignore_ascii_case("g");
+                // Safebooru is strictly an all-ages SFW board, though its Gelbooru-0.2 XML
+                // frequently tags synced posts with rating="q". Treat Safebooru entries as safe.
+                let is_safe = true;
 
                 if let Some(item) = finalize_item(
                     WebsiteType::Safebooru,
@@ -643,15 +642,20 @@ mod tests {
 
     #[test]
     fn test_parse_safebooru_xml_fixes_id_bug() {
-        let xml = r#"<posts count="1" offset="0">
+        let xml = r#"<posts count="2" offset="0">
             <post id="555123" tags="1girl smile" preview_url="//safebooru.org/thumbnails/1/thumbnail_a.jpg"
                   sample_url="//safebooru.org/samples/1/sample_a.jpg" file_url="//safebooru.org/images/1/a.png"
                   rating="s" preview_width="150" preview_height="200" width="800" height="1000" score="5" />
+            <post id="555124" tags="1girl dress" preview_url="https://safebooru.org/thumbnails/1/thumbnail_b.jpg"
+                  sample_url="https://safebooru.org/samples/1/sample_b.jpg" file_url="https://safebooru.org/images/1/b.png"
+                  rating="q" preview_width="150" preview_height="200" width="800" height="1000" score="" />
         </posts>"#;
         let items = parse_safebooru_xml(xml).unwrap();
-        assert_eq!(items.len(), 1);
+        assert_eq!(items.len(), 2);
         assert_eq!(items[0].id, "555123");
         assert!(items[0].preview_url.starts_with("https://"));
         assert!(items[0].is_safe);
+        assert_eq!(items[1].id, "555124");
+        assert!(items[1].is_safe);
     }
 }

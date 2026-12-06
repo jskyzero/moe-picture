@@ -26,24 +26,30 @@ Help you to get moe pictures more easily / 帮助您更好的获取二次元图�
 
 ## 项目结构
 
-前后端均按职责分层组织：
+前后端分别按 `ts/` 与 `rs/` 命名并分层组织，所有编译产物统一输出到 `build/`：
 
 ```text
 MoePicture/
-├── assets/                   # 品牌图标与横幅资源
-├── src/                      # React + TypeScript 前端层
-│   ├── models/               # 领域模型与站点元数据
-│   ├── services/             # Tauri IPC 调用封装
-│   ├── stores/               # Zustand 全局状态管理
-│   ├── views/                # 页面级视图（如设置页）
-│   └── components/           # 可复用 UI 组件（标题栏、侧边栏、瀑布流、大图、监控等）
-└── src-tauri/                # Rust 桌面核心层
-    └── src/
-        ├── models/           # 序列化数据结构（Picture / AppConfig / Library 等）
-        ├── services/         # 核心服务（booru / cache / storage / monitor / vibrancy）
-        ├── commands/         # Tauri IPC 命令处理器
-        ├── lib.rs            # 应用装配与自定义 moepic:// 协议
-        └── main.rs           # 无控制台桌面入口
+├── .cargo/config.toml              # 统一 Cargo 输出目录至 build/rust，MSVC 静态 CRT 配置
+├── .github/workflows/release.yml   # Windows MSVC 零 DLL 单文件自动发布工作流
+├── assets/                         # 品牌图标与横幅资源
+├── ts/                             # TypeScript + React 前端层
+│   ├── models/                     # 领域模型与站点元数据
+│   ├── services/                   # Tauri IPC 调用封装
+│   ├── stores/                     # Zustand 全局状态管理
+│   ├── views/                      # 页面级视图（如设置页）
+│   └── components/                 # 可复用 UI 组件（标题栏、侧边栏、瀑布流、大图、监控等）
+├── rs/                             # Rust + Tauri v2 桌面核心层
+│   ├── tauri.conf.json             # Tauri 应用配置（frontendDist -> ../build/web）
+│   └── src/
+│       ├── models/                 # 序列化数据结构（Picture / AppConfig / Library 等）
+│       ├── services/               # 核心服务（booru / cache / storage / monitor / vibrancy）
+│       ├── commands/               # Tauri IPC 命令处理器
+│       ├── lib.rs                  # 应用装配与自定义 moepic:// 协议
+│       └── main.rs                 # 无控制台桌面入口
+└── build/                          # 统一构建产物目录（Git 忽略）
+    ├── web/                        # Vite 前端构建产物
+    └── rust/                       # Cargo 构建产物（release/moepicture.exe）
 ```
 
 ## 开发与构建
@@ -61,17 +67,22 @@ npm install
 npm run tauri dev
 ```
 
-### 构建安装包
+### 本地构建
 
 ```bash
-npm run tauri build
+# 仅构建可执行文件（产物位于 build/rust/release/moepicture.exe）
+npx tauri build --no-bundle
 ```
 
 ### 运行后端单元测试
 
 ```bash
-cargo test --manifest-path src-tauri/Cargo.toml
+cargo test --manifest-path rs/Cargo.toml
 ```
+
+### 云端单文件发布（GitHub Actions）
+
+推送 `v*` 标签或在 GitHub Actions 手动触发 `Release Windows Standalone`，将在 `windows-latest`（MSVC + 静态 CRT + 静态 `WebView2Loader`）自动构建无外部 DLL 依赖的单文件 `MoePicture-windows-x64.exe`。
 
 ## 参考与历史
 

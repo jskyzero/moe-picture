@@ -5,12 +5,17 @@ export type WebsiteType =
   | "Gelbooru"
   | "Safebooru";
 
-export const ALL_SITES: { id: WebsiteType; label: string; desc: string }[] = [
-  { id: "Yande", label: "Yande.re", desc: "高清插画与画册扫描" },
-  { id: "Konachan", label: "Konachan", desc: "高分辨率二次元壁纸" },
-  { id: "Danbooru", label: "Danbooru", desc: "最丰富的标签图库" },
-  { id: "Gelbooru", label: "Gelbooru", desc: "海量综合动漫图站" },
-  { id: "Safebooru", label: "Safebooru", desc: "全年龄安全向图库" },
+export const ALL_SITES: {
+  id: WebsiteType;
+  label: string;
+  initial: string;
+  desc: string;
+}[] = [
+  { id: "Yande", label: "Yande.re", initial: "Y", desc: "高清插画与画册扫描" },
+  { id: "Konachan", label: "Konachan", initial: "K", desc: "高分辨率二次元壁纸" },
+  { id: "Danbooru", label: "Danbooru", initial: "D", desc: "最丰富的标签图库" },
+  { id: "Gelbooru", label: "Gelbooru", initial: "G", desc: "海量综合动漫图站" },
+  { id: "Safebooru", label: "Safebooru", initial: "S", desc: "全年龄安全向图库" },
 ];
 
 export type RatingType = "Safe" | "All";

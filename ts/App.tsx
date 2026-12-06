@@ -15,12 +15,14 @@ export default function App() {
     config,
     activeView,
     items,
+    filteredOutCount,
     loading,
     hasMore,
     library,
     toasts,
     init,
     loadMore,
+    updateConfig,
     clearHistory,
   } = useAppStore();
 
@@ -35,43 +37,53 @@ export default function App() {
     const root = document.documentElement;
     root.setAttribute("data-theme", config.theme === "Light" ? "light" : "dark");
 
-    // Map native DWM alpha (35..235) cleanly to layered CSS acrylic veil alphas
+    // Single-layer veil alpha per non-overlapping zone (no double-stacking!).
+    // Native Windows 11 Light/Dark DWM Acrylic/Mica provides the real frosted backdrop underneath.
     const norm = Math.max(0.14, Math.min(0.92, config.acrylic_opacity / 255));
     const isLight = config.theme === "Light";
     const isSolid = config.backdrop_mode === "Solid";
     const isMica =
       config.backdrop_mode === "Mica" || config.backdrop_mode === "Tabbed";
 
-    // In Light mode, boost snowy-white luminosity cleanly while preserving real DWM translucency;
-    // in Dark mode, keep subtle dark obsidian glass veils.
     const canvasAlpha = isSolid
       ? 1
-      : isLight
-        ? isMica
-          ? 0.28
-          : +(0.24 + norm * 0.34).toFixed(3)
-        : isMica
-          ? 0.08
-          : +(norm * 0.28).toFixed(3);
+      : isMica
+        ? isLight
+          ? +(0.06 + norm * 0.24).toFixed(3)
+          : +(norm * 0.22).toFixed(3)
+        : isLight
+          ? +(0.06 + norm * 0.44).toFixed(3)
+          : +(norm * 0.42).toFixed(3);
 
     const paneAlpha = isSolid
-      ? 0.98
-      : isLight
-        ? isMica
-          ? 0.52
-          : +(0.48 + norm * 0.34).toFixed(3)
-        : isMica
-          ? 0.24
-          : +(norm * 0.56).toFixed(3);
+      ? 1
+      : isMica
+        ? isLight
+          ? +(0.18 + norm * 0.28).toFixed(3)
+          : +(0.08 + norm * 0.28).toFixed(3)
+        : isLight
+          ? +(0.18 + norm * 0.46).toFixed(3)
+          : +(0.10 + norm * 0.48).toFixed(3);
+
+    const titlebarAlpha = isSolid
+      ? 1
+      : isMica
+        ? isLight
+          ? +(0.14 + norm * 0.26).toFixed(3)
+          : +(0.06 + norm * 0.26).toFixed(3)
+        : isLight
+          ? +(0.14 + norm * 0.46).toFixed(3)
+          : +(0.08 + norm * 0.44).toFixed(3);
 
     const elevatedAlpha = isSolid
-      ? 0.99
+      ? 0.98
       : isLight
-        ? +(0.74 + norm * 0.18).toFixed(3)
-        : +(0.46 + norm * 0.34).toFixed(3);
+        ? +(0.64 + norm * 0.24).toFixed(3)
+        : +(0.52 + norm * 0.34).toFixed(3);
 
     root.style.setProperty("--acrylic-canvas-alpha", String(canvasAlpha));
     root.style.setProperty("--acrylic-tint-alpha", String(paneAlpha));
+    root.style.setProperty("--acrylic-titlebar-alpha", String(titlebarAlpha));
     root.style.setProperty("--acrylic-elevated-alpha", String(elevatedAlpha));
   }, [config.theme, config.backdrop_mode, config.acrylic_opacity]);
 
@@ -102,13 +114,15 @@ export default function App() {
       <div className="relative z-10 flex min-h-0 flex-1 overflow-hidden">
         <Sidebar />
 
-        <main className="relative min-w-0 flex-1 overflow-hidden">
+        <main className="acrylic-main relative min-w-0 flex-1 overflow-hidden">
           {activeView === "gallery" && (
             <>
               <MasonryWall
                 items={items}
                 loading={loading}
                 hasMore={hasMore}
+                filteredOutCount={filteredOutCount}
+                onShowAllRatings={() => void updateConfig({ rating: "All" })}
                 onLoadMore={() => void loadMore()}
                 scrollContainerRef={galleryScrollRef}
               />
@@ -153,7 +167,7 @@ export default function App() {
                 {historyItems.length > 0 && (
                   <button
                     onClick={() => void clearHistory()}
-                    className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-white/8 px-3 py-1.5 text-[12px] text-[var(--text-secondary)] transition hover:bg-red-500/20 hover:text-[var(--text-primary)]"
+                    className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--well-bg)] px-3 py-1.5 text-[12px] text-[var(--text-secondary)] transition hover:bg-red-500/20 hover:text-[var(--text-primary)]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     清空历史
@@ -185,9 +199,9 @@ export default function App() {
               key={t.id}
               className={`acrylic-pill rounded-full px-4 py-1.5 text-[12.5px] font-medium ${
                 t.tone === "error"
-                  ? "border-rose-400/50 text-rose-200"
+                  ? "border-rose-400/50 text-[var(--toast-error-text)]"
                   : t.tone === "success"
-                    ? "border-emerald-400/45 text-emerald-100"
+                    ? "border-emerald-400/45 text-[var(--toast-success-text)]"
                     : "text-[var(--text-primary)]"
               }`}
             >

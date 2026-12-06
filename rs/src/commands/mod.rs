@@ -33,8 +33,8 @@ pub fn update_config(
     new_config: UserConfig,
     state: State<'_, Arc<AppState>>,
 ) -> Result<UserConfig, String> {
-    let old_proxy = state.current_config().proxy_url;
-    if old_proxy != new_config.proxy_url {
+    let prev_cfg = state.current_config();
+    if prev_cfg.proxy_url != new_config.proxy_url {
         let new_client = build_http_client(&new_config.proxy_url)?;
         if let Ok(mut guard) = state.http_client.write() {
             *guard = new_client;
@@ -46,7 +46,12 @@ pub fn update_config(
         *guard = new_config.clone();
     }
 
-    let _ = apply_window_backdrop(&window, &new_config);
+    let backdrop_changed = prev_cfg.backdrop_mode != new_config.backdrop_mode
+        || prev_cfg.theme != new_config.theme
+        || prev_cfg.acrylic_opacity != new_config.acrylic_opacity;
+    if backdrop_changed {
+        let _ = apply_window_backdrop(&window, &new_config);
+    }
     Ok(new_config)
 }
 

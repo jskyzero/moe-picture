@@ -7,6 +7,10 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   clearScreen: false,
+  build: {
+    outDir: "build/web",
+    emptyOutDir: true,
+  },
   server: {
     port: 1420,
     strictPort: true,
@@ -19,7 +23,7 @@ export default defineConfig({
         }
       : undefined,
     watch: {
-      ignored: ["**/src-tauri/**"],
+      ignored: ["**/rs/**", "**/build/**"],
     },
   },
 });

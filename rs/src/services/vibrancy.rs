@@ -1,5 +1,5 @@
 use crate::models::{BackdropMode, ThemeMode, UserConfig};
-use tauri::WebviewWindow;
+use tauri::{Theme, WebviewWindow};
 
 #[cfg(target_os = "windows")]
 pub fn apply_window_backdrop(window: &WebviewWindow, cfg: &UserConfig) -> Result<(), String> {
@@ -7,22 +7,24 @@ pub fn apply_window_backdrop(window: &WebviewWindow, cfg: &UserConfig) -> Result
         apply_acrylic, apply_mica, apply_tabbed, clear_acrylic, clear_mica, clear_tabbed,
     };
 
-    let _ = clear_acrylic(window);
-    let _ = clear_mica(window);
-    let _ = clear_tabbed(window);
-
     let is_dark = cfg.theme == ThemeMode::Dark;
-    let alpha = cfg.acrylic_opacity.clamp(35, 240);
+
+    // Sync native Windows DWM immersive dark/light mode & WebView2 color scheme FIRST.
+    // On Windows 11, DWMSBT_TRANSIENTWINDOW (Acrylic) reads DWMWA_USE_IMMERSIVE_DARK_MODE
+    // to decide between Light luminous frost and Dark charcoal frost.
+    let _ = window.set_theme(Some(if is_dark { Theme::Dark } else { Theme::Light }));
+
+    let alpha = cfg.acrylic_opacity.clamp(35, 235);
 
     match cfg.backdrop_mode {
         BackdropMode::Acrylic => {
-            // Pure snow-white (255, 255, 255) with boosted luminosity alpha in Light mode
-            // so light acrylic stays crisp, clean white instead of greying out over dark wallpapers.
+            // Note: on Win11 22H2+, apply_acrylic sets DWMSBT_TRANSIENTWINDOW atomically
+            // (so avoid clearing to DWMSBT_DISABLE first, preventing flicker);
+            // on Win10, it passes the explicit RGBA tint to SetWindowCompositionAttribute.
             let tint = if is_dark {
                 (16, 18, 24, alpha)
             } else {
-                let light_alpha = ((alpha as u16) + 42).min(242) as u8;
-                (255, 255, 255, light_alpha)
+                (255, 255, 255, alpha)
             };
             apply_acrylic(window, Some(tint)).map_err(|e| e.to_string())?;
         }
@@ -31,7 +33,7 @@ pub fn apply_window_backdrop(window: &WebviewWindow, cfg: &UserConfig) -> Result
                 let tint = if is_dark {
                     (16, 18, 24, alpha)
                 } else {
-                    (255, 255, 255, ((alpha as u16) + 42).min(242) as u8)
+                    (255, 255, 255, alpha)
                 };
                 let _ = apply_acrylic(window, Some(tint));
             }
@@ -41,7 +43,11 @@ pub fn apply_window_backdrop(window: &WebviewWindow, cfg: &UserConfig) -> Result
                 let _ = apply_mica(window, Some(is_dark));
             }
         }
-        BackdropMode::Solid => {}
+        BackdropMode::Solid => {
+            let _ = clear_acrylic(window);
+            let _ = clear_mica(window);
+            let _ = clear_tabbed(window);
+        }
     }
 
     Ok(())
@@ -50,6 +56,8 @@ pub fn apply_window_backdrop(window: &WebviewWindow, cfg: &UserConfig) -> Result
 #[cfg(target_os = "macos")]
 pub fn apply_window_backdrop(window: &WebviewWindow, cfg: &UserConfig) -> Result<(), String> {
     use window_vibrancy::{apply_vibrancy, NSVisualEffectMaterial};
+    let is_dark = cfg.theme == ThemeMode::Dark;
+    let _ = window.set_theme(Some(if is_dark { Theme::Dark } else { Theme::Light }));
     let material = match cfg.backdrop_mode {
         BackdropMode::Acrylic => NSVisualEffectMaterial::HudWindow,
         BackdropMode::Mica | BackdropMode::Tabbed => NSVisualEffectMaterial::Sidebar,
@@ -59,6 +67,8 @@ pub fn apply_window_backdrop(window: &WebviewWindow, cfg: &UserConfig) -> Result
 }
 
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-pub fn apply_window_backdrop(_window: &WebviewWindow, _cfg: &UserConfig) -> Result<(), String> {
+pub fn apply_window_backdrop(window: &WebviewWindow, cfg: &UserConfig) -> Result<(), String> {
+    let is_dark = cfg.theme == ThemeMode::Dark;
+    let _ = window.set_theme(Some(if is_dark { Theme::Dark } else { Theme::Light }));
     Ok(())
 }

@@ -2,7 +2,6 @@ import { FormEvent, useEffect, useState } from "react";
 import {
   Activity,
   Clock,
-  Globe,
   Heart,
   Search,
   Settings,
@@ -98,7 +97,9 @@ export function Sidebar() {
               key={s.id}
               onClick={() => void selectSite(s.id)}
               title={sidebarCollapsed ? `${s.label} — ${s.desc}` : s.desc}
-              className={`group relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition ${
+              className={`group relative flex w-full items-center rounded-lg py-1.5 text-left text-[13px] transition ${
+                sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-2.5"
+              } ${
                 isActive
                   ? "bg-[var(--active-bg)] font-medium text-[var(--text-primary)] shadow-[inset_0_1px_0_var(--specular-top),0_1px_2px_rgba(0,0,0,0.06)]"
                   : "text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
@@ -107,13 +108,15 @@ export function Sidebar() {
               {isActive && (
                 <span className="absolute top-2 bottom-2 left-0.5 w-[3px] rounded-full bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.75)]" />
               )}
-              <Globe
-                className={`h-4 w-4 shrink-0 transition ${
+              <span
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[12px] font-bold tracking-tight transition ${
                   isActive
-                    ? "text-pink-400"
-                    : "text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]"
+                    ? "bg-pink-500/18 text-[var(--accent-text)] ring-1 ring-pink-400/45"
+                    : "bg-[var(--badge-bg)] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
                 }`}
-              />
+              >
+                {s.initial}
+              </span>
               {!sidebarCollapsed && (
                 <div className="min-w-0 flex-1">
                   <div className="truncate leading-tight">{s.label}</div>
@@ -134,7 +137,9 @@ export function Sidebar() {
         <button
           onClick={() => setActiveView("favorites")}
           title="收藏夹"
-          className={`group relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition ${
+          className={`group relative flex w-full items-center rounded-lg py-2 text-left text-[13px] transition ${
+            sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-2.5"
+          } ${
             activeView === "favorites"
               ? "bg-[var(--active-bg)] font-medium text-[var(--text-primary)] shadow-[inset_0_1px_0_var(--specular-top),0_1px_2px_rgba(0,0,0,0.06)]"
               : "text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
@@ -165,7 +170,9 @@ export function Sidebar() {
         <button
           onClick={() => setActiveView("history")}
           title="浏览历史"
-          className={`group relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition ${
+          className={`group relative flex w-full items-center rounded-lg py-2 text-left text-[13px] transition ${
+            sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-2.5"
+          } ${
             activeView === "history"
               ? "bg-[var(--active-bg)] font-medium text-[var(--text-primary)] shadow-[inset_0_1px_0_var(--specular-top),0_1px_2px_rgba(0,0,0,0.06)]"
               : "text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
@@ -199,7 +206,9 @@ export function Sidebar() {
         <button
           onClick={() => setPerfModalOpen(true)}
           title="性能监控"
-          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-[var(--text-secondary)] transition hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
+          className={`flex w-full items-center rounded-lg py-2 text-[13px] text-[var(--text-secondary)] transition hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)] ${
+            sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-2.5"
+          }`}
         >
           <Activity className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
           {!sidebarCollapsed && <span className="truncate">性能监控</span>}
@@ -208,7 +217,9 @@ export function Sidebar() {
         <button
           onClick={() => setActiveView("settings")}
           title="设置"
-          className={`relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition ${
+          className={`relative flex w-full items-center rounded-lg py-2 text-[13px] transition ${
+            sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-2.5"
+          } ${
             activeView === "settings"
               ? "bg-[var(--active-bg)] font-medium text-[var(--text-primary)] shadow-[inset_0_1px_0_var(--specular-top),0_1px_2px_rgba(0,0,0,0.06)]"
               : "text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
