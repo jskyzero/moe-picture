@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  ClipboardCopy,
   Download,
   ExternalLink,
   FolderOpen,
@@ -214,34 +213,12 @@ export function Lightbox() {
     }
   };
 
-  const handleCopyImage = async () => {
-    try {
-      setBusyAction("copy");
-      await api.copyPictureToClipboard(
-        item.site,
-        `${item.id}_${item.title}`,
-        item.sample_url,
-      );
-      pushToast(t.toastImageCopied, "success");
-    } catch (e) {
-      pushToast(
-        t.toastImageCopyFailed(e instanceof Error ? e.message : String(e)),
-        "error",
-      );
-    } finally {
-      setBusyAction(null);
-    }
-  };
-
   const handleRevealFile = async () => {
     try {
       setBusyAction("reveal");
-      await api.revealCachedPicture(
-        item.site,
-        "sample",
-        `${item.id}_${item.title}`,
-        item.sample_url,
-      );
+      const kind = useOriginal ? "source" : "sample";
+      const imageUrl = useOriginal ? item.source_url : item.sample_url;
+      await api.revealCachedPicture(item.site, kind, item.id, imageUrl);
     } catch (e) {
       pushToast(
         t.toastRevealFailed(e instanceof Error ? e.message : String(e)),
@@ -432,14 +409,6 @@ export function Lightbox() {
           onClick={() => void handleDownload()}
         >
           <Download className="h-4.5 w-4.5" />
-        </DockButton>
-
-        <DockButton
-          title={t.copyImage}
-          loading={busyAction === "copy"}
-          onClick={() => void handleCopyImage()}
-        >
-          <ClipboardCopy className="h-4.5 w-4.5" />
         </DockButton>
 
         <DockButton

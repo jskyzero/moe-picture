@@ -121,52 +121,19 @@ pub async fn save_picture_to_path(
 }
 
 #[tauri::command]
-pub async fn copy_picture_to_clipboard(
-    site: WebsiteType,
-    file_name: String,
-    image_url: String,
-    state: State<'_, Arc<AppState>>,
-) -> Result<(), String> {
-    let cfg = state.current_config();
-    let client = state.current_client();
-    let (bytes, _) = state
-        .image_cache
-        .get_or_download(&client, &cfg, site, "sample", &file_name, &image_url)
-        .await?;
-
-    tauri::async_runtime::spawn_blocking(move || {
-        let dyn_img =
-            image::load_from_memory(&bytes).map_err(|e| format!("解码图片失败: {}", e))?;
-        let rgba = dyn_img.to_rgba8();
-        let (width, height) = rgba.dimensions();
-        let img_data = arboard::ImageData {
-            width: width as usize,
-            height: height as usize,
-            bytes: std::borrow::Cow::Owned(rgba.into_raw()),
-        };
-        let mut clipboard =
-            arboard::Clipboard::new().map_err(|e| format!("访问剪贴板失败: {}", e))?;
-        clipboard
-            .set_image(img_data)
-            .map_err(|e| format!("写入剪贴板失败: {}", e))
-    })
-    .await
-    .map_err(|e| e.to_string())?
-}
-
-#[tauri::command]
 pub async fn reveal_cached_picture(
     site: WebsiteType,
     kind: String,
-    file_name: String,
+    id: String,
     image_url: String,
     state: State<'_, Arc<AppState>>,
 ) -> Result<String, String> {
     let cfg = state.current_config();
     let client = state.current_client();
+    let canonical_name = format!("{}_{}", id, booru::safe_file_name(&image_url));
     let (_, path) = state
         .image_cache
-        .get_or_download(&client, &cfg, site, &kind, &file_name, &image_url)
+        .get_or_download(&client, &cfg, site, &kind, &canonical_name, &image_url)
         .await?;
 
     open_in_file_explorer(&path)?;
@@ -212,11 +179,23 @@ pub fn get_perf_snapshot(state: State<'_, Arc<AppState>>) -> PerfSnapshot {
         })
 }
 
+#[cfg(target_os = "windows")]
+fn normalize_windows_path(path: &std::path::Path) -> String {
+    let resolved = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    resolved
+        .to_string_lossy()
+        .trim_start_matches(r"\\?\")
+        .replace('/', "\\")
+        .replace('"', "")
+}
+
 fn open_in_file_explorer(path: &std::path::Path) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
-        std::process::Command::new("explorer")
-            .arg(format!("/select,{}", path.display()))
+        use std::os::windows::process::CommandExt;
+        let norm = normalize_windows_path(path);
+        std::process::Command::new("explorer.exe")
+            .raw_arg(format!("/select,\"{}\"", norm))
             .spawn()
             .map_err(|e| e.to_string())?;
         return Ok(());
@@ -244,8 +223,9 @@ fn open_in_file_explorer(path: &std::path::Path) -> Result<(), String> {
 fn open_folder(path: &std::path::Path) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
-        std::process::Command::new("explorer")
-            .arg(path)
+        let norm = normalize_windows_path(path);
+        std::process::Command::new("explorer.exe")
+            .arg(norm)
             .spawn()
             .map_err(|e| e.to_string())?;
         return Ok(());

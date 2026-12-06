@@ -35,23 +35,16 @@ export const api = {
   savePictureToPath: (site: WebsiteType, sourceUrl: string, destPath: string) =>
     invoke<string>("save_picture_to_path", { site, sourceUrl, destPath }),
 
-  copyPictureToClipboard: (
-    site: WebsiteType,
-    fileName: string,
-    imageUrl: string,
-  ) =>
-    invoke<void>("copy_picture_to_clipboard", { site, fileName, imageUrl }),
-
   revealCachedPicture: (
     site: WebsiteType,
-    kind: string,
-    fileName: string,
+    kind: "preview" | "sample" | "source",
+    id: string,
     imageUrl: string,
   ) =>
     invoke<string>("reveal_cached_picture", {
       site,
       kind,
-      fileName,
+      id,
       imageUrl,
     }),
 

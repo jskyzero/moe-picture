@@ -94,7 +94,6 @@ pub fn run() {
             commands::record_history,
             commands::clear_history,
             commands::save_picture_to_path,
-            commands::copy_picture_to_clipboard,
             commands::reveal_cached_picture,
             commands::open_folder_in_explorer,
             commands::get_cache_stats,

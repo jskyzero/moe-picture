@@ -95,7 +95,6 @@ export interface Messages {
   nextImage: string;
   tagsAndInfo: string;
   saveOriginal: string;
-  copyImage: string;
   revealFile: string;
   openSourcePage: string;
   zoomIn: string;
@@ -197,8 +196,6 @@ export interface Messages {
   toastHistoryCleared: string;
   toastImageSaved: string;
   toastImageSaveFailed: (err: string) => string;
-  toastImageCopied: string;
-  toastImageCopyFailed: (err: string) => string;
   toastRevealFailed: (err: string) => string;
 }
 
@@ -262,7 +259,6 @@ const ZH_CN: Messages = {
   nextImage: "下一张 (→)",
   tagsAndInfo: "标签与详情",
   saveOriginal: "另存为原图",
-  copyImage: "复制图片",
   revealFile: "在文件夹中显示",
   openSourcePage: "打开原站页面",
   zoomIn: "放大 (+)",
@@ -360,8 +356,6 @@ const ZH_CN: Messages = {
   toastHistoryCleared: "浏览历史已清空",
   toastImageSaved: "原图已保存",
   toastImageSaveFailed: (err) => `保存失败: ${err}`,
-  toastImageCopied: "已复制到剪贴板",
-  toastImageCopyFailed: (err) => `复制失败: ${err}`,
   toastRevealFailed: (err) => `打开失败: ${err}`,
 };
 
@@ -425,7 +419,6 @@ const ZH_TW: Messages = {
   nextImage: "下一張 (→)",
   tagsAndInfo: "標籤與詳情",
   saveOriginal: "另存原圖",
-  copyImage: "複製圖片",
   revealFile: "於資料夾中顯示",
   openSourcePage: "開啟原站頁面",
   zoomIn: "放大 (+)",
@@ -523,8 +516,6 @@ const ZH_TW: Messages = {
   toastHistoryCleared: "瀏覽歷史已清除",
   toastImageSaved: "原圖已儲存",
   toastImageSaveFailed: (err) => `儲存失敗: ${err}`,
-  toastImageCopied: "已複製至剪貼簿",
-  toastImageCopyFailed: (err) => `複製失敗: ${err}`,
   toastRevealFailed: (err) => `開啟失敗: ${err}`,
 };
 
@@ -589,7 +580,6 @@ const EN: Messages = {
   nextImage: "Next (→)",
   tagsAndInfo: "Tags & Info",
   saveOriginal: "Save original",
-  copyImage: "Copy image",
   revealFile: "Show in folder",
   openSourcePage: "Open source page",
   zoomIn: "Zoom in (+)",
@@ -687,8 +677,6 @@ const EN: Messages = {
   toastHistoryCleared: "History cleared",
   toastImageSaved: "Original image saved",
   toastImageSaveFailed: (err) => `Save failed: ${err}`,
-  toastImageCopied: "Copied to clipboard",
-  toastImageCopyFailed: (err) => `Copy failed: ${err}`,
   toastRevealFailed: (err) => `Open failed: ${err}`,
 };
 
