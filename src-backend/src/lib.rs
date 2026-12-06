@@ -69,7 +69,18 @@ pub fn run() {
         .setup(move |app| {
             if let Some(window) = app.get_webview_window("main") {
                 let cfg = shared_state.current_config();
-                let _ = apply_window_backdrop(&window, &cfg);
+                let _ = apply_window_backdrop(&window, &cfg, true);
+
+                let win_clone = window.clone();
+                let state_clone = shared_state.clone();
+                window.on_window_event(move |event| {
+                    if let tauri::WindowEvent::ThemeChanged(_) = event {
+                        let current_cfg = state_clone.current_config();
+                        if current_cfg.theme == crate::models::ThemeMode::Auto {
+                            let _ = apply_window_backdrop(&win_clone, &current_cfg, false);
+                        }
+                    }
+                });
             }
             Ok(())
         })

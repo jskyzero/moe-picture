@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Trash2 } from "lucide-react";
 import { ErrorOverlay } from "./components/ErrorOverlay";
 import { FloatingHud } from "./components/FloatingHud";
@@ -27,12 +28,43 @@ export default function App() {
     clearHistory,
   } = useAppStore();
   const { locale, t } = useI18n();
+  const [systemDark, setSystemDark] = useState<boolean>(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(prefers-color-scheme: dark)").matches
+      : true,
+  );
 
   const galleryScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     void init();
   }, [init]);
+
+  // Listen to OS dark/light theme changes for Auto theme mode
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onMediaChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener("change", onMediaChange);
+
+    const win = getCurrentWindow();
+    win
+      .theme()
+      .then((th) => {
+        if (th === "dark" || th === "light") setSystemDark(th === "dark");
+      })
+      .catch(() => {});
+
+    const unlistenPromise = win.onThemeChanged(({ payload }) => {
+      if (payload === "dark" || payload === "light") {
+        setSystemDark(payload === "dark");
+      }
+    });
+
+    return () => {
+      mq.removeEventListener("change", onMediaChange);
+      unlistenPromise.then((fn) => fn()).catch(() => {});
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -41,11 +73,12 @@ export default function App() {
   // Synchronize live acrylic CSS variables & theme attributes
   useEffect(() => {
     const root = document.documentElement;
-    root.setAttribute("data-theme", config.theme === "Light" ? "light" : "dark");
+    const isLight =
+      config.theme === "Light" || (config.theme === "Auto" && !systemDark);
+    root.setAttribute("data-theme", isLight ? "light" : "dark");
 
     // Single-layer veil alpha per non-overlapping zone (0% -> raw native DWM backdrop)
     const norm = Math.max(0, Math.min(0.92, config.acrylic_opacity / 255));
-    const isLight = config.theme === "Light";
     const isSolid = config.backdrop_mode === "Solid";
     const isMica = config.backdrop_mode === "Mica";
 
@@ -85,7 +118,7 @@ export default function App() {
     root.style.setProperty("--acrylic-titlebar-alpha", String(titlebarAlpha));
     root.style.setProperty("--acrylic-card-alpha", String(cardAlpha));
     root.style.setProperty("--acrylic-elevated-alpha", String(elevatedAlpha));
-  }, [config.theme, config.backdrop_mode, config.acrylic_opacity]);
+  }, [config.theme, systemDark, config.backdrop_mode, config.acrylic_opacity]);
 
   const favoriteItems = useMemo(
     () => library.favorites.map((e) => e.item),

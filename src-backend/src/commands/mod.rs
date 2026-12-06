@@ -46,11 +46,10 @@ pub fn update_config(
         *guard = new_config.clone();
     }
 
-    let backdrop_changed = prev_cfg.backdrop_mode != new_config.backdrop_mode
-        || prev_cfg.theme != new_config.theme
-        || prev_cfg.acrylic_opacity != new_config.acrylic_opacity;
-    if backdrop_changed {
-        let _ = apply_window_backdrop(&window, &new_config);
+    let theme_changed = prev_cfg.theme != new_config.theme;
+    let backdrop_changed = prev_cfg.backdrop_mode != new_config.backdrop_mode;
+    if theme_changed || backdrop_changed {
+        let _ = apply_window_backdrop(&window, &new_config, theme_changed);
     }
     Ok(new_config)
 }

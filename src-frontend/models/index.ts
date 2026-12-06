@@ -19,7 +19,7 @@ export const ALL_SITES: {
 
 export type RatingType = "Safe" | "All";
 export type BackdropMode = "Acrylic" | "Mica" | "Solid";
-export type ThemeMode = "Dark" | "Light";
+export type ThemeMode = "Auto" | "Dark" | "Light";
 export type LanguageMode = "Auto" | "ZhCn" | "ZhTw" | "En";
 export type ActiveView = "gallery" | "favorites" | "history" | "settings";
 

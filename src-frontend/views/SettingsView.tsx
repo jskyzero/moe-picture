@@ -127,7 +127,7 @@ export function SettingsView() {
                 {t.themeLabel}
               </div>
               <div className="flex rounded-xl border border-[var(--border-subtle)] bg-[var(--well-bg)] p-1">
-                {(["Dark", "Light"] as ThemeMode[]).map((mode) => (
+                {(["Auto", "Dark", "Light"] as ThemeMode[]).map((mode) => (
                   <button
                     key={mode}
                     onClick={() => void updateConfig({ theme: mode })}
@@ -137,7 +137,11 @@ export function SettingsView() {
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
-                    {mode === "Dark" ? t.themeDark : t.themeLight}
+                    {mode === "Auto"
+                      ? t.themeAuto
+                      : mode === "Dark"
+                        ? t.themeDark
+                        : t.themeLight}
                   </button>
                 ))}
               </div>

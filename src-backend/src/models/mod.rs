@@ -81,6 +81,8 @@ pub enum BackdropMode {
 pub enum ThemeMode {
     Dark,
     Light,
+    #[serde(other)]
+    Auto,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -125,7 +127,7 @@ impl Default for UserConfig {
             cache_folder,
             auto_save_on_view: true,
             backdrop_mode: BackdropMode::Acrylic,
-            theme: ThemeMode::Dark,
+            theme: ThemeMode::Auto,
             language: LanguageMode::Auto,
             acrylic_opacity: 155,
             acrylic_noise: true,

@@ -25,6 +25,9 @@
   --error-text: rgba(254, 205, 211, 0.94);
   --toast-success-text: #a7f3d0;
   --toast-error-text: #fecdd3;
+  --rating-safe-text: #6ee7b7;
+  --rating-warn-text: #fcd34d;
+  --rating-nsfw-text: #fda4af;
   --border-subtle: rgba(255, 255, 255, 0.10);
   --border-strong: rgba(255, 255, 255, 0.18);
   --specular-top: rgba(255, 255, 255, 0.12);
@@ -55,6 +58,9 @@
   --error-text: #be123c;
   --toast-success-text: #047857;
   --toast-error-text: #be123c;
+  --rating-safe-text: #047857;
+  --rating-warn-text: #b45309;
+  --rating-nsfw-text: #be123c;
   --border-subtle: rgba(15, 23, 42, 0.13);
   --border-strong: rgba(15, 23, 42, 0.24);
   --specular-top: rgba(255, 255, 255, 0.88);

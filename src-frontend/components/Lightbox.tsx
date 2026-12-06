@@ -15,7 +15,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { useI18n } from "../i18n";
+import { formatRatingInfo, useI18n } from "../i18n";
 import { api } from "../services/api";
 import { useAppStore } from "../stores/useAppStore";
 
@@ -27,7 +27,7 @@ function formatBytes(bytes: number): string {
 }
 
 export function Lightbox() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const {
     lightboxIndex,
     lightboxItems,
@@ -133,6 +133,15 @@ export function Lightbox() {
   if (!item || lightboxIndex === null) return null;
 
   const favored = isFavorite(item);
+  const ratingInfo = formatRatingInfo(item.site, item.rating, locale);
+  const ratingBadgeClass =
+    ratingInfo.tone === "safe"
+      ? "border-emerald-500/35 bg-emerald-500/12 text-[var(--rating-safe-text)]"
+      : ratingInfo.tone === "warn"
+        ? "border-amber-500/35 bg-amber-500/12 text-[var(--rating-warn-text)]"
+        : ratingInfo.tone === "nsfw"
+          ? "border-rose-500/35 bg-rose-500/12 text-[var(--rating-nsfw-text)]"
+          : "border-[var(--border-subtle)] bg-[var(--well-bg)] text-[var(--text-secondary)]";
   const targetSrc = useOriginal ? item.source_src : item.sample_src;
   const targetReady = loadedSrc === targetSrc;
   const baseSrc = loadedSrc ?? item.preview_src;
@@ -492,12 +501,16 @@ export function Lightbox() {
               <div className="truncate text-[14px] font-semibold text-[var(--text-primary)]">
                 {item.title}
               </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-3 text-[11.5px] text-[var(--text-secondary)]">
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11.5px] text-[var(--text-secondary)]">
                 <span>
                   {t.metaSite}: {item.site}
                 </span>
-                <span>
-                  {t.metaRating}: {item.rating || "unknown"}
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium ${ratingBadgeClass}`}
+                >
+                  <span className="font-mono font-bold">{ratingInfo.code}</span>
+                  <span>{ratingInfo.label}</span>
+                  <span className="opacity-75">· {ratingInfo.desc}</span>
                 </span>
                 {item.score !== 0 && (
                   <span>

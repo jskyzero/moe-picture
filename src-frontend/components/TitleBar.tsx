@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Copy,
   Minus,
+  Monitor,
   Moon,
   PanelLeft,
   Sparkles,
@@ -80,9 +81,19 @@ export function TitleBar() {
     void updateConfig({ backdrop_mode: next });
   };
 
-  const toggleTheme = () => {
-    void updateConfig({ theme: config.theme === "Dark" ? "Light" : "Dark" });
+  const cycleTheme = () => {
+    const order = ["Auto", "Dark", "Light"] as const;
+    const idx = order.indexOf(config.theme);
+    const next = order[(idx + 1) % order.length];
+    void updateConfig({ theme: next });
   };
+
+  const themeDisplayName =
+    config.theme === "Auto"
+      ? t.themeAuto
+      : config.theme === "Dark"
+        ? t.themeDark
+        : t.themeLight;
 
   return (
     <header
@@ -147,11 +158,13 @@ export function TitleBar() {
         </button>
 
         <button
-          onClick={toggleTheme}
-          title={config.theme === "Dark" ? t.switchLight : t.switchDark}
+          onClick={cycleTheme}
+          title={t.themeTooltip(themeDisplayName)}
           className="mr-2 flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-secondary)] transition hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
         >
-          {config.theme === "Dark" ? (
+          {config.theme === "Auto" ? (
+            <Monitor className="h-3.5 w-3.5" />
+          ) : config.theme === "Dark" ? (
             <Moon className="h-3.5 w-3.5" />
           ) : (
             <Sun className="h-3.5 w-3.5" />

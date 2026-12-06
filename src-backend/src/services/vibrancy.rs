@@ -1,22 +1,40 @@
 use crate::models::{BackdropMode, ThemeMode, UserConfig};
 use tauri::{Theme, WebviewWindow};
 
+fn resolve_is_dark(window: &WebviewWindow, theme: ThemeMode) -> bool {
+    match theme {
+        ThemeMode::Dark => true,
+        ThemeMode::Light => false,
+        ThemeMode::Auto => matches!(window.theme().unwrap_or(Theme::Dark), Theme::Dark),
+    }
+}
+
+/// Apply native window backdrop and (optionally) sync window theme.
+/// Passing `sync_theme = false` when only `backdrop_mode` changed avoids redundant
+/// WebView2/DWM theme resets and eliminates flicker while switching materials.
 #[cfg(target_os = "windows")]
-pub fn apply_window_backdrop(window: &WebviewWindow, cfg: &UserConfig) -> Result<(), String> {
-    use window_vibrancy::{
-        apply_acrylic, apply_mica, clear_acrylic, clear_blur, clear_mica, clear_tabbed,
-    };
+pub fn apply_window_backdrop(
+    window: &WebviewWindow,
+    cfg: &UserConfig,
+    sync_theme: bool,
+) -> Result<(), String> {
+    use window_vibrancy::{apply_acrylic, apply_mica, clear_acrylic};
 
-    let is_dark = cfg.theme == ThemeMode::Dark;
+    if sync_theme {
+        let target_theme = match cfg.theme {
+            ThemeMode::Dark => Some(Theme::Dark),
+            ThemeMode::Light => Some(Theme::Light),
+            ThemeMode::Auto => None,
+        };
+        let _ = window.set_theme(target_theme);
+    }
 
-    // Sync native Windows DWM immersive dark/light mode & WebView2 color scheme FIRST.
-    let _ = window.set_theme(Some(if is_dark { Theme::Dark } else { Theme::Light }));
-    let _ = clear_blur(window);
-
+    let is_dark = resolve_is_dark(window, cfg.theme);
     let alpha = cfg.acrylic_opacity.min(230);
 
     match cfg.backdrop_mode {
         BackdropMode::Acrylic => {
+            // Atomically sets DWMSBT_TRANSIENTWINDOW on Win11 (no intermediate clear -> zero flash).
             let tint = if is_dark {
                 (16, 18, 24, alpha.max(10))
             } else {
@@ -35,9 +53,8 @@ pub fn apply_window_backdrop(window: &WebviewWindow, cfg: &UserConfig) -> Result
             }
         }
         BackdropMode::Solid => {
+            // Single DWMSBT_DISABLE call (avoid redundant triple-clear flicker).
             let _ = clear_acrylic(window);
-            let _ = clear_mica(window);
-            let _ = clear_tabbed(window);
         }
     }
 
@@ -45,10 +62,20 @@ pub fn apply_window_backdrop(window: &WebviewWindow, cfg: &UserConfig) -> Result
 }
 
 #[cfg(target_os = "macos")]
-pub fn apply_window_backdrop(window: &WebviewWindow, cfg: &UserConfig) -> Result<(), String> {
+pub fn apply_window_backdrop(
+    window: &WebviewWindow,
+    cfg: &UserConfig,
+    sync_theme: bool,
+) -> Result<(), String> {
     use window_vibrancy::{apply_vibrancy, NSVisualEffectMaterial};
-    let is_dark = cfg.theme == ThemeMode::Dark;
-    let _ = window.set_theme(Some(if is_dark { Theme::Dark } else { Theme::Light }));
+    if sync_theme {
+        let target_theme = match cfg.theme {
+            ThemeMode::Dark => Some(Theme::Dark),
+            ThemeMode::Light => Some(Theme::Light),
+            ThemeMode::Auto => None,
+        };
+        let _ = window.set_theme(target_theme);
+    }
     let material = match cfg.backdrop_mode {
         BackdropMode::Acrylic => NSVisualEffectMaterial::HudWindow,
         BackdropMode::Mica => NSVisualEffectMaterial::Sidebar,
@@ -58,8 +85,18 @@ pub fn apply_window_backdrop(window: &WebviewWindow, cfg: &UserConfig) -> Result
 }
 
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-pub fn apply_window_backdrop(window: &WebviewWindow, cfg: &UserConfig) -> Result<(), String> {
-    let is_dark = cfg.theme == ThemeMode::Dark;
-    let _ = window.set_theme(Some(if is_dark { Theme::Dark } else { Theme::Light }));
+pub fn apply_window_backdrop(
+    window: &WebviewWindow,
+    cfg: &UserConfig,
+    sync_theme: bool,
+) -> Result<(), String> {
+    if sync_theme {
+        let target_theme = match cfg.theme {
+            ThemeMode::Dark => Some(Theme::Dark),
+            ThemeMode::Light => Some(Theme::Light),
+            ThemeMode::Auto => None,
+        };
+        let _ = window.set_theme(target_theme);
+    }
     Ok(())
 }

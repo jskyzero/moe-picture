@@ -52,8 +52,7 @@ export interface Messages {
   // TitleBar
   toggleSidebar: string;
   back: string;
-  switchLight: string;
-  switchDark: string;
+  themeTooltip: (mode: string) => string;
   backdropTooltip: (mode: string) => string;
   minimize: string;
   maximize: string;
@@ -119,6 +118,7 @@ export interface Messages {
   backdropSolid: string;
   backdropSolidDesc: string;
   themeLabel: string;
+  themeAuto: string;
   themeDark: string;
   themeLight: string;
   opacityLabel: string;
@@ -216,8 +216,7 @@ const ZH_CN: Messages = {
 
   toggleSidebar: "展开/折叠侧边栏",
   back: "返回",
-  switchLight: "切换浅色主题",
-  switchDark: "切换深色主题",
+  themeTooltip: (mode) => `主题：${mode}（点击切换）`,
   backdropTooltip: (mode) => `窗口材质：${mode}（点击切换）`,
   minimize: "最小化",
   maximize: "最大化",
@@ -285,6 +284,7 @@ const ZH_CN: Messages = {
   backdropSolid: "Solid 纯色",
   backdropSolidDesc: "关闭半透，纯色背景",
   themeLabel: "色彩主题",
+  themeAuto: "跟随系统",
   themeDark: "深色",
   themeLight: "浅色",
   opacityLabel: "半透蒙版浓度",
@@ -379,8 +379,7 @@ const ZH_TW: Messages = {
 
   toggleSidebar: "展開/折疊側邊欄",
   back: "返回",
-  switchLight: "切換淺色主題",
-  switchDark: "切換深色主題",
+  themeTooltip: (mode) => `主題：${mode}（點擊切換）`,
   backdropTooltip: (mode) => `視窗材質：${mode}（點擊切換）`,
   minimize: "最小化",
   maximize: "最大化",
@@ -448,6 +447,7 @@ const ZH_TW: Messages = {
   backdropSolid: "Solid 純色",
   backdropSolidDesc: "關閉半透，純色背景",
   themeLabel: "色彩主題",
+  themeAuto: "跟隨系統",
   themeDark: "深色",
   themeLight: "淺色",
   opacityLabel: "半透遮罩濃度",
@@ -542,8 +542,7 @@ const EN: Messages = {
 
   toggleSidebar: "Toggle sidebar",
   back: "Back",
-  switchLight: "Switch to Light theme",
-  switchDark: "Switch to Dark theme",
+  themeTooltip: (mode) => `Theme: ${mode} (click to cycle)`,
   backdropTooltip: (mode) => `Backdrop: ${mode} (click to cycle)`,
   minimize: "Minimize",
   maximize: "Maximize",
@@ -612,6 +611,7 @@ const EN: Messages = {
   backdropSolid: "Solid",
   backdropSolidDesc: "Opaque high-contrast surface",
   themeLabel: "Theme",
+  themeAuto: "Auto",
   themeDark: "Dark",
   themeLight: "Light",
   opacityLabel: "Backdrop Veil Opacity",
@@ -706,4 +706,74 @@ export function useI18n(): { locale: ResolvedLocale; t: Messages } {
   const language = useAppStore((s) => s.config.language);
   const locale = resolveLocale(language);
   return { locale, t: BUNDLES[locale] };
+}
+
+export interface RatingInfo {
+  code: string;
+  label: string;
+  desc: string;
+  tone: "safe" | "warn" | "nsfw" | "neutral";
+}
+
+export function formatRatingInfo(
+  site: WebsiteType,
+  rawRating: string,
+  locale: ResolvedLocale,
+): RatingInfo {
+  const r = rawRating.trim().toLowerCase();
+
+  // Danbooru v2 uses g (General), s (Sensitive), q (Questionable), e (Explicit)
+  if (site === "Danbooru" && (r === "s" || r === "sensitive")) {
+    return locale === "en"
+      ? { code: "S", label: "Sensitive", desc: "Mildly suggestive (not all-ages)", tone: "warn" }
+      : locale === "zh-TW"
+        ? { code: "S", label: "敏感", desc: "輕度擦邊（非全年齡）", tone: "warn" }
+        : { code: "S", label: "敏感", desc: "轻度擦边（非全年龄）", tone: "warn" };
+  }
+
+  if (site === "Safebooru" && (r === "q" || r === "questionable")) {
+    return locale === "en"
+      ? { code: "Q", label: "Safe", desc: "Safebooru all-ages board (upstream tag)", tone: "safe" }
+      : locale === "zh-TW"
+        ? { code: "Q", label: "安全向", desc: "Safebooru 全年齡站點（上游同步標註）", tone: "safe" }
+        : { code: "Q", label: "安全向", desc: "Safebooru 全年龄站点（上游同步标注）", tone: "safe" };
+  }
+
+  if (r === "g" || r === "general") {
+    return locale === "en"
+      ? { code: "G", label: "General", desc: "Safe for all ages", tone: "safe" }
+      : locale === "zh-TW"
+        ? { code: "G", label: "全年齡", desc: "安全向，無敏感內容", tone: "safe" }
+        : { code: "G", label: "全年龄", desc: "安全向，无敏感内容", tone: "safe" };
+  }
+
+  if (r === "s" || r === "safe") {
+    return locale === "en"
+      ? { code: "S", label: "Safe", desc: "Safe for general viewing", tone: "safe" }
+      : locale === "zh-TW"
+        ? { code: "S", label: "安全向", desc: "適合一般瀏覽", tone: "safe" }
+        : { code: "S", label: "安全向", desc: "适合常规浏览", tone: "safe" };
+  }
+
+  if (r === "q" || r === "questionable") {
+    return locale === "en"
+      ? { code: "Q", label: "Questionable", desc: "Suggestive or mildly NSFW", tone: "warn" }
+      : locale === "zh-TW"
+        ? { code: "Q", label: "擦邊 / 存疑", desc: "可能含較暴露或性感內容", tone: "warn" }
+        : { code: "Q", label: "擦边 / 存疑", desc: "可能含较暴露或性感内容", tone: "warn" };
+  }
+
+  if (r === "e" || r === "explicit") {
+    return locale === "en"
+      ? { code: "E", label: "Explicit", desc: "Adult / R-18 NSFW content", tone: "nsfw" }
+      : locale === "zh-TW"
+        ? { code: "E", label: "限制級 / R-18", desc: "含成人向內容", tone: "nsfw" }
+        : { code: "E", label: "限制级 / R-18", desc: "含成人向内容", tone: "nsfw" };
+  }
+
+  return locale === "en"
+    ? { code: "?", label: "Unknown", desc: "No rating metadata provided", tone: "neutral" }
+    : locale === "zh-TW"
+      ? { code: "?", label: "未標註", desc: "圖源未提供分級資訊", tone: "neutral" }
+      : { code: "?", label: "未标注", desc: "图源未提供评级信息", tone: "neutral" };
 }
