@@ -37,9 +37,8 @@ export default function App() {
     const root = document.documentElement;
     root.setAttribute("data-theme", config.theme === "Light" ? "light" : "dark");
 
-    // Single-layer veil alpha per non-overlapping zone (no double-stacking!).
-    // Native Windows 11 Light/Dark DWM Acrylic/Mica provides the real frosted backdrop underneath.
-    const norm = Math.max(0.14, Math.min(0.92, config.acrylic_opacity / 255));
+    // Single-layer veil alpha per non-overlapping zone (0% -> truly raw crystal-clear DWM backdrop!)
+    const norm = Math.max(0, Math.min(0.92, config.acrylic_opacity / 255));
     const isLight = config.theme === "Light";
     const isSolid = config.backdrop_mode === "Solid";
     const isMica =
@@ -48,42 +47,38 @@ export default function App() {
     const canvasAlpha = isSolid
       ? 1
       : isMica
-        ? isLight
-          ? +(0.06 + norm * 0.24).toFixed(3)
-          : +(norm * 0.22).toFixed(3)
-        : isLight
-          ? +(0.06 + norm * 0.44).toFixed(3)
-          : +(norm * 0.42).toFixed(3);
+        ? +(norm * 0.22).toFixed(3)
+        : +(norm * 0.56).toFixed(3);
 
     const paneAlpha = isSolid
       ? 1
       : isMica
-        ? isLight
-          ? +(0.18 + norm * 0.28).toFixed(3)
-          : +(0.08 + norm * 0.28).toFixed(3)
-        : isLight
-          ? +(0.18 + norm * 0.46).toFixed(3)
-          : +(0.10 + norm * 0.48).toFixed(3);
+        ? +(0.04 + norm * 0.26).toFixed(3)
+        : +(0.04 + norm * 0.58).toFixed(3);
 
     const titlebarAlpha = isSolid
       ? 1
       : isMica
-        ? isLight
-          ? +(0.14 + norm * 0.26).toFixed(3)
-          : +(0.06 + norm * 0.26).toFixed(3)
-        : isLight
-          ? +(0.14 + norm * 0.46).toFixed(3)
-          : +(0.08 + norm * 0.44).toFixed(3);
+        ? +(0.02 + norm * 0.24).toFixed(3)
+        : +(0.02 + norm * 0.54).toFixed(3);
+
+    // Keep Settings cards & floating HUD pills readable even when window veil is dialed to 0%
+    const cardAlpha = isSolid
+      ? 1
+      : isLight
+        ? +(0.68 + norm * 0.26).toFixed(3)
+        : +(0.42 + norm * 0.36).toFixed(3);
 
     const elevatedAlpha = isSolid
       ? 0.98
       : isLight
-        ? +(0.64 + norm * 0.24).toFixed(3)
-        : +(0.52 + norm * 0.34).toFixed(3);
+        ? +(0.82 + norm * 0.14).toFixed(3)
+        : +(0.64 + norm * 0.26).toFixed(3);
 
     root.style.setProperty("--acrylic-canvas-alpha", String(canvasAlpha));
     root.style.setProperty("--acrylic-tint-alpha", String(paneAlpha));
     root.style.setProperty("--acrylic-titlebar-alpha", String(titlebarAlpha));
+    root.style.setProperty("--acrylic-card-alpha", String(cardAlpha));
     root.style.setProperty("--acrylic-elevated-alpha", String(elevatedAlpha));
   }, [config.theme, config.backdrop_mode, config.acrylic_opacity]);
 

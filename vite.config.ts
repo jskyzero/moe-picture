@@ -5,10 +5,12 @@ import tailwindcss from "@tailwindcss/vite";
 const host = process.env.TAURI_DEV_HOST;
 
 export default defineConfig({
+  root: "src-ts",
+  publicDir: "../assets",
   plugins: [react(), tailwindcss()],
   clearScreen: false,
   build: {
-    outDir: "build/web",
+    outDir: "../build/web",
     emptyOutDir: true,
   },
   server: {
@@ -23,7 +25,7 @@ export default defineConfig({
         }
       : undefined,
     watch: {
-      ignored: ["**/rs/**", "**/build/**"],
+      ignored: ["**/src-rs/**", "**/build/**"],
     },
   },
 });

@@ -49,7 +49,7 @@ export function PerformanceModal() {
       >
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2 text-[15px] font-semibold">
-            <Activity className="h-4.5 w-4.5 text-pink-400" />
+            <Activity className="h-4.5 w-4.5 text-[var(--accent-text)]" />
             <span>性能监控（实时进程指标）</span>
           </div>
           <button
@@ -62,7 +62,7 @@ export function PerformanceModal() {
 
         <div className="grid grid-cols-2 gap-3">
           <MetricCard
-            icon={<MemoryStick className="h-4 w-4 text-sky-400" />}
+            icon={<MemoryStick className="h-4 w-4 text-sky-500" />}
             label="Rust 进程内存"
             value={latest ? `${latest.memory_mb.toFixed(1)} MB` : "--"}
             sub={
@@ -72,13 +72,13 @@ export function PerformanceModal() {
             }
           />
           <MetricCard
-            icon={<Cpu className="h-4 w-4 text-pink-400" />}
+            icon={<Cpu className="h-4 w-4 text-[var(--accent-text)]" />}
             label="CPU 占用"
             value={latest ? `${latest.cpu_percent.toFixed(1)} %` : "--"}
             sub="实时采样 (1s)"
           />
           <MetricCard
-            icon={<HardDrive className="h-4 w-4 text-emerald-400" />}
+            icon={<HardDrive className="h-4 w-4 text-emerald-500" />}
             label="磁盘读取"
             value={latest ? `${latest.disk_read_delta_kb.toFixed(1)} KB/s` : "--"}
             sub={
@@ -86,7 +86,7 @@ export function PerformanceModal() {
             }
           />
           <MetricCard
-            icon={<HardDrive className="h-4 w-4 text-amber-400" />}
+            icon={<HardDrive className="h-4 w-4 text-amber-500" />}
             label="磁盘写入"
             value={
               latest ? `${latest.disk_write_delta_kb.toFixed(1)} KB/s` : "--"
@@ -99,7 +99,7 @@ export function PerformanceModal() {
 
         <div className="mt-3 flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--well-bg)] px-3.5 py-2.5 text-[12.5px]">
           <div className="flex items-center gap-2 text-[var(--text-secondary)]">
-            <Download className="h-4 w-4 text-pink-400" />
+            <Download className="h-4 w-4 text-[var(--accent-text)]" />
             <span>当前并发图片下载任务</span>
           </div>
           <span className="font-mono text-[14px] font-semibold text-[var(--accent-text)]">

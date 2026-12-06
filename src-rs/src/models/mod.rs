@@ -72,6 +72,7 @@ pub enum RatingType {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BackdropMode {
     Acrylic,
+    Blur,
     Mica,
     Tabbed,
     Solid,
@@ -93,7 +94,7 @@ pub struct UserConfig {
     pub auto_save_on_view: bool,
     pub backdrop_mode: BackdropMode,
     pub theme: ThemeMode,
-    /// Native DWM acrylic tint alpha (35..=235)
+    /// Native DWM / CSS acrylic veil opacity (0..=230)
     pub acrylic_opacity: u8,
     /// Subtle Fluent luminosity noise texture
     pub acrylic_noise: bool,

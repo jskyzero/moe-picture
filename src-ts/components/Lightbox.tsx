@@ -39,7 +39,8 @@ export function Lightbox() {
 
   const [showTags, setShowTags] = useState(false);
   const [useOriginal, setUseOriginal] = useState(false);
-  const [imgLoaded, setImgLoaded] = useState(false);
+  // Highest-resolution image URL already decoded for the current picture (preview -> sample -> source)
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
 
   const [scale, setScale] = useState(1);
@@ -55,11 +56,11 @@ export function Lightbox() {
   const item =
     lightboxIndex !== null ? lightboxItems[lightboxIndex] ?? null : null;
 
-  // Reset zoom & image state when switching picture
+  // Reset zoom & progressive image state when switching picture
   useEffect(() => {
     setScale(1);
     setOffset({ x: 0, y: 0 });
-    setImgLoaded(false);
+    setLoadedSrc(null);
     setUseOriginal(false);
   }, [lightboxIndex]);
 
@@ -96,9 +97,14 @@ export function Lightbox() {
   if (!item || lightboxIndex === null) return null;
 
   const favored = isFavorite(item);
-  const displaySrc = useOriginal ? item.source_src : item.sample_src;
+  const targetSrc = useOriginal ? item.source_src : item.sample_src;
+  const targetReady = loadedSrc === targetSrc;
+  // Base layer stays crisp at full opacity: preview_src initially, or sample_src while upgrading to source_src
+  const baseSrc = loadedSrc ?? item.preview_src;
   const hasPrev = lightboxIndex > 0;
   const hasNext = lightboxIndex < lightboxItems.length - 1;
+  const imgAspect =
+    item.width > 0 && item.height > 0 ? `${item.width} / ${item.height}` : undefined;
 
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
@@ -133,6 +139,16 @@ export function Lightbox() {
 
   const handlePointerUp = () => {
     dragRef.current.dragging = false;
+  };
+
+  const handleToggleZoom = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (scale > 1) {
+      setScale(1);
+      setOffset({ x: 0, y: 0 });
+    } else {
+      setScale(2.2);
+    }
   };
 
   const handleDownload = async () => {
@@ -199,38 +215,50 @@ export function Lightbox() {
       {/* Top Floating Bar */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="acrylic-pill absolute top-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-1.5 text-[12px] text-white/90"
+        className="acrylic-pill absolute top-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-1.5 text-[12px] text-[var(--text-primary)]"
       >
-        <span className="font-semibold text-pink-400">{item.site}</span>
-        <span className="text-white/40">#{item.id}</span>
-        <span className="h-3 w-[1px] bg-white/15" />
+        <span className="font-semibold text-[var(--accent-text)]">
+          {item.site}
+        </span>
+        <span className="text-[var(--text-muted)]">#{item.id}</span>
+        <span className="h-3 w-[1px] bg-[var(--border-strong)]" />
         <span>
           {item.width} × {item.height}
         </span>
         {item.file_size > 0 && (
           <>
-            <span className="h-3 w-[1px] bg-white/15" />
-            <span className="text-white/70">{formatBytes(item.file_size)}</span>
+            <span className="h-3 w-[1px] bg-[var(--border-strong)]" />
+            <span className="text-[var(--text-secondary)]">
+              {formatBytes(item.file_size)}
+            </span>
           </>
         )}
-        <span className="h-3 w-[1px] bg-white/15" />
+        <span className="h-3 w-[1px] bg-[var(--border-strong)]" />
         <button
-          onClick={() => {
-            setImgLoaded(false);
-            setUseOriginal((v) => !v);
-          }}
-          className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium transition ${
+          onClick={() => setUseOriginal((v) => !v)}
+          className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
             useOriginal
-              ? "bg-pink-500/30 text-pink-200 ring-1 ring-pink-400/50"
-              : "bg-white/10 text-white/80 hover:bg-white/20"
+              ? "bg-[var(--accent-pill-bg)] text-[var(--accent-text)] ring-1 ring-[var(--accent-pill-ring)]"
+              : "bg-[var(--well-bg)] text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
           }`}
           title="切换预览大图 / 无损原图"
         >
           <Sparkles className="h-3 w-3" />
           {useOriginal ? "原图" : "高清预览"}
         </button>
-        <span className="h-3 w-[1px] bg-white/15" />
-        <span className="text-white/60">
+
+        {!targetReady && (
+          <>
+            <span className="h-3 w-[1px] bg-[var(--border-strong)]" />
+            <span className="flex items-center gap-1 text-[11px] text-[var(--text-secondary)]">
+              <Loader2 className="h-3 w-3 animate-spin text-[var(--accent-text)]" />
+              {useOriginal ? "原图加载中" : "高清加载中"}
+            </span>
+          </>
+        )}
+
+        <span className="h-3 w-[1px] bg-[var(--border-strong)]" />
+        <span className="text-[var(--text-muted)]">
           {lightboxIndex + 1} / {lightboxItems.length}
         </span>
       </div>
@@ -242,7 +270,7 @@ export function Lightbox() {
           closeLightbox();
         }}
         title="关闭 (Esc)"
-        className="acrylic-pill absolute top-4 right-5 z-40 flex h-9 w-9 items-center justify-center rounded-full text-white/85 transition hover:bg-white/20 hover:text-white"
+        className="acrylic-pill absolute top-4 right-5 z-40 flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] transition hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
       >
         <X className="h-4.5 w-4.5" />
       </button>
@@ -255,7 +283,7 @@ export function Lightbox() {
             navigateLightbox(-1);
           }}
           title="上一张 (←)"
-          className="acrylic-pill absolute left-5 z-30 flex h-11 w-11 items-center justify-center rounded-full text-white/85 transition hover:scale-105 hover:text-white"
+          className="acrylic-pill absolute left-5 z-30 flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)] transition hover:scale-105 hover:text-[var(--text-primary)]"
         >
           <ChevronLeft className="h-6 w-6" />
         </button>
@@ -267,59 +295,54 @@ export function Lightbox() {
             navigateLightbox(1);
           }}
           title="下一张 (→)"
-          className="acrylic-pill absolute right-20 z-30 flex h-11 w-11 items-center justify-center rounded-full text-white/85 transition hover:scale-105 hover:text-white"
+          className="acrylic-pill absolute right-20 z-30 flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)] transition hover:scale-105 hover:text-[var(--text-primary)]"
         >
           <ChevronRight className="h-6 w-6" />
         </button>
       )}
 
-      {/* Center Image Stage */}
+      {/* Center Progressive Image Stage: instant preview -> seamless hi-res crossfade */}
       <div
         className="relative flex h-full w-full items-center justify-center p-10"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
       >
-        {!imgLoaded && (
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3">
-            <img
-              src={item.preview_src}
-              alt=""
-              className="max-h-[78vh] max-w-[78vw] rounded-xl object-contain opacity-45 blur-md"
-            />
-            <div className="acrylic-pill absolute flex items-center gap-2 rounded-full px-4 py-2 text-[12.5px] text-white/90">
-              <Loader2 className="h-4 w-4 animate-spin text-pink-400" />
-              <span>{useOriginal ? "正在加载无损原图…" : "正在加载大图…"}</span>
-            </div>
-          </div>
-        )}
-
-        <img
-          src={displaySrc}
-          alt={item.title}
-          draggable={false}
+        <div
           onClick={(e) => e.stopPropagation()}
-          onDoubleClick={(e) => {
-            e.stopPropagation();
-            if (scale > 1) {
-              setScale(1);
-              setOffset({ x: 0, y: 0 });
-            } else {
-              setScale(2.2);
-            }
-          }}
-          onLoad={() => setImgLoaded(true)}
+          onDoubleClick={handleToggleZoom}
           style={{
+            aspectRatio: imgAspect,
             transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
             cursor: scale > 1 ? "grab" : "zoom-in",
           }}
-          className={`max-h-[calc(100vh-110px)] max-w-[calc(100vw-160px)] rounded-xl object-contain shadow-[0_24px_64px_rgba(0,0,0,0.55)] transition-opacity duration-300 ${
-            imgLoaded ? "opacity-100" : "opacity-0"
-          }`}
-        />
+          className="relative flex max-h-[calc(100vh-110px)] max-w-[calc(100vw-160px)] items-center justify-center overflow-hidden rounded-xl shadow-[0_24px_64px_rgba(0,0,0,0.42)]"
+        >
+          {/* Base layer: already-cached preview (or sample when upgrading to original) shown instantly */}
+          <img
+            src={baseSrc}
+            alt={item.title}
+            draggable={false}
+            className="block max-h-[calc(100vh-110px)] max-w-[calc(100vw-160px)] h-full w-full object-contain"
+          />
+
+          {/* Progressive high-res overlay: decodes in background, crossfades smoothly once ready */}
+          {targetSrc && targetSrc !== baseSrc && (
+            <img
+              key={targetSrc}
+              src={targetSrc}
+              alt={item.title}
+              draggable={false}
+              onLoad={() => setLoadedSrc(targetSrc)}
+              className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-200 ${
+                targetReady ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          )}
+        </div>
       </div>
 
-      {/* Right-side Floating Acrylic Action Dock (faithful to PictureSingle.xaml) */}
+      {/* Right-side Floating Acrylic Action Dock */}
       <div
         onClick={(e) => e.stopPropagation()}
         className="acrylic-pill absolute right-4 z-40 flex flex-col items-center gap-1 rounded-2xl p-1.5"
@@ -339,7 +362,7 @@ export function Lightbox() {
         >
           <Heart
             className={`h-4.5 w-4.5 ${
-              favored ? "fill-pink-400 text-pink-400" : ""
+              favored ? "fill-current text-[var(--accent-text)]" : ""
             }`}
           />
         </DockButton>
@@ -375,7 +398,7 @@ export function Lightbox() {
           <ExternalLink className="h-4.5 w-4.5" />
         </DockButton>
 
-        <div className="my-0.5 h-[1px] w-6 bg-white/15" />
+        <div className="my-0.5 h-[1px] w-6 bg-[var(--border-subtle)]" />
 
         <DockButton
           title="放大 (+)"
@@ -412,14 +435,14 @@ export function Lightbox() {
       {showTags && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="acrylic-pill absolute right-4 bottom-4 left-4 z-40 max-h-[38vh] overflow-y-auto rounded-2xl p-4 text-white"
+          className="acrylic-pill absolute right-4 bottom-4 left-4 z-40 max-h-[38vh] overflow-y-auto rounded-2xl p-4 text-[var(--text-primary)]"
         >
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="truncate text-[14px] font-semibold text-white">
+              <div className="truncate text-[14px] font-semibold text-[var(--text-primary)]">
                 {item.title}
               </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-3 text-[11.5px] text-white/65">
+              <div className="mt-0.5 flex flex-wrap items-center gap-3 text-[11.5px] text-[var(--text-secondary)]">
                 <span>站点：{item.site}</span>
                 <span>评级：{item.rating || "unknown"}</span>
                 {item.score !== 0 && <span>评分：{item.score}</span>}
@@ -428,7 +451,7 @@ export function Lightbox() {
             </div>
             <button
               onClick={() => setShowTags(false)}
-              className="rounded-lg p-1 text-white/60 hover:bg-white/10 hover:text-white"
+              className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -439,7 +462,7 @@ export function Lightbox() {
               <button
                 key={tag}
                 onClick={() => void searchByTag(tag)}
-                className="rounded-lg border border-white/12 bg-white/8 px-2.5 py-1 text-[12px] text-white/90 transition hover:border-pink-400/50 hover:bg-pink-500/25 hover:text-white"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--well-bg)] px-2.5 py-1 text-[12px] text-[var(--text-primary)] transition hover:border-[var(--accent-pill-ring)] hover:bg-[var(--accent-pill-bg)] hover:text-[var(--accent-text)]"
               >
                 #{tag}
               </button>
@@ -471,8 +494,8 @@ function DockButton({
       title={title}
       className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
         active
-          ? "bg-pink-500/25 text-pink-200 ring-1 ring-pink-400/40"
-          : "text-white/85 hover:bg-white/15 hover:text-white"
+          ? "bg-[var(--accent-pill-bg)] text-[var(--accent-text)] ring-1 ring-[var(--accent-pill-ring)]"
+          : "text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
       }`}
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : children}

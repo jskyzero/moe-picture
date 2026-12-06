@@ -117,7 +117,7 @@ export function MasonryWall({
           <div className="acrylic-card flex max-w-md flex-col items-center rounded-2xl px-8 py-8">
             {filteredOutCount > 0 ? (
               <>
-                <ShieldAlert className="mb-3 h-10 w-10 text-pink-400" />
+                <ShieldAlert className="mb-3 h-10 w-10 text-[var(--accent-text)]" />
                 <div className="text-[15px] font-medium text-[var(--text-primary)]">
                   当前页图片已被安全评级过滤
                 </div>
@@ -179,7 +179,7 @@ export function MasonryWall({
       <div ref={sentinelRef} className="mt-6 flex items-center justify-center py-4">
         {loading && (
           <div className="acrylic-pill flex items-center gap-2 rounded-full px-4 py-1.5 text-[12.5px] text-[var(--text-secondary)]">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-pink-400" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent-text)]" />
             <span>正在加载更多图片…</span>
           </div>
         )}
@@ -217,14 +217,14 @@ function MasonryCard({
     <div
       onClick={onOpen}
       style={{ aspectRatio: `${1 / aspectRatio}` }}
-      className="group relative w-full cursor-pointer overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white/5 shadow-[0_2px_12px_rgba(0,0,0,0.18)] transition-shadow duration-300 hover:border-[var(--border-strong)] hover:shadow-[0_10px_28px_rgba(0,0,0,0.34)]"
+      className="group relative w-full cursor-pointer overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--well-bg)] shadow-[0_2px_12px_rgba(0,0,0,0.16)] transition-shadow duration-300 hover:border-[var(--border-strong)] hover:shadow-[0_10px_28px_rgba(0,0,0,0.32)]"
     >
       {!loaded && !failed && (
         <div className="skeleton-glass absolute inset-0" />
       )}
 
       {failed ? (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-black/25 p-3 text-center text-[11px] text-[var(--text-muted)]">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-[var(--well-bg)] p-3 text-center text-[11px] text-[var(--text-muted)]">
           <ImageOff className="h-5 w-5 opacity-60" />
           <span className="line-clamp-2 break-all">{item.title}</span>
         </div>

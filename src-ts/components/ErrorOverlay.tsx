@@ -9,7 +9,7 @@ export function ErrorOverlay() {
     <div className="acrylic-lightbox-veil absolute inset-0 z-25 flex items-center justify-center p-6">
       <div className="acrylic-pill max-w-lg rounded-2xl p-6 text-[var(--text-primary)]">
         <div className="flex items-center gap-2.5 text-[17px] font-semibold">
-          <AlertTriangle className="h-5 w-5 text-amber-400" />
+          <AlertTriangle className="h-5 w-5 text-amber-500" />
           <span>加载图源时出现错误</span>
         </div>
         <p className="mt-2 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">

@@ -72,7 +72,7 @@ export function TitleBar() {
           : "设置";
 
   const cycleBackdrop = () => {
-    const order = ["Acrylic", "Mica", "Tabbed", "Solid"] as const;
+    const order = ["Acrylic", "Blur", "Mica", "Tabbed", "Solid"] as const;
     const next = order[(order.indexOf(config.backdrop_mode) + 1) % order.length];
     void updateConfig({ backdrop_mode: next });
   };
@@ -139,7 +139,7 @@ export function TitleBar() {
           title={`当前视窗材质：${config.backdrop_mode}（点击切换）`}
           className="mr-1 flex h-6 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--well-bg)] px-2.5 text-[11px] font-medium text-[var(--text-secondary)] transition hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
         >
-          <Sparkles className="h-3 w-3 text-pink-400" />
+          <Sparkles className="h-3 w-3 text-[var(--accent-text)]" />
           <span>{config.backdrop_mode}</span>
         </button>
 

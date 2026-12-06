@@ -6,7 +6,7 @@ node_modules/
 build/
 dist/
 dist-ssr/
-rs/gen/
+src-rs/gen/
 
 # Logs
 *.log

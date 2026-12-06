@@ -2,61 +2,66 @@
 
 :root {
   color-scheme: dark;
-  --acrylic-canvas-alpha: 0.24;
-  --acrylic-tint-alpha: 0.40;
-  --acrylic-titlebar-alpha: 0.36;
-  --acrylic-elevated-alpha: 0.68;
+  --acrylic-canvas-alpha: 0.22;
+  --acrylic-tint-alpha: 0.36;
+  --acrylic-titlebar-alpha: 0.32;
+  --acrylic-elevated-alpha: 0.72;
+  --acrylic-card-alpha: 0.50;
   --acrylic-filter: blur(24px) saturate(165%);
   --surface-rgb: 16, 18, 25;
   --surface-elevated-rgb: 24, 27, 36;
   --solid-canvas-rgb: 15, 17, 23;
   --solid-pane-rgb: 21, 24, 33;
-  --input-bg: rgba(0, 0, 0, 0.24);
-  --input-focus-bg: rgba(0, 0, 0, 0.36);
-  --well-bg: rgba(255, 255, 255, 0.06);
-  --hover-bg: rgba(255, 255, 255, 0.10);
-  --active-bg: rgba(255, 255, 255, 0.14);
-  --badge-bg: rgba(255, 255, 255, 0.10);
-  --switch-off-bg: rgba(255, 255, 255, 0.14);
-  --accent-text: #f9a8d4;
-  --error-text: rgba(254, 205, 211, 0.92);
+  --input-bg: rgba(0, 0, 0, 0.26);
+  --input-focus-bg: rgba(0, 0, 0, 0.38);
+  --well-bg: rgba(255, 255, 255, 0.07);
+  --hover-bg: rgba(255, 255, 255, 0.12);
+  --active-bg: rgba(255, 255, 255, 0.16);
+  --badge-bg: rgba(255, 255, 255, 0.11);
+  --switch-off-bg: rgba(255, 255, 255, 0.16);
+  --accent-text: #f472b6;
+  --accent-pill-bg: rgba(244, 114, 182, 0.22);
+  --accent-pill-ring: rgba(244, 114, 182, 0.48);
+  --error-text: rgba(254, 205, 211, 0.94);
   --toast-success-text: #a7f3d0;
   --toast-error-text: #fecdd3;
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
   --specular-top: rgba(255, 255, 255, 0.12);
-  --text-primary: rgba(255, 255, 255, 0.94);
-  --text-secondary: rgba(255, 255, 255, 0.66);
-  --text-muted: rgba(255, 255, 255, 0.44);
+  --text-primary: rgba(255, 255, 255, 0.95);
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --text-muted: rgba(255, 255, 255, 0.50);
   --accent-rgb: 244, 114, 182;
 }
 
-/* Pure luminous white Light Acrylic — single-layer veil over native Win11 Light DWM */
+/* Crisp high-legibility snowy-white Light Acrylic */
 [data-theme="light"] {
   color-scheme: light;
   --acrylic-filter: blur(24px) saturate(140%);
   --surface-rgb: 255, 255, 255;
   --surface-elevated-rgb: 255, 255, 255;
-  --solid-canvas-rgb: 246, 248, 252;
+  --solid-canvas-rgb: 244, 246, 251;
   --solid-pane-rgb: 255, 255, 255;
-  --input-bg: rgba(255, 255, 255, 0.78);
-  --input-focus-bg: rgba(255, 255, 255, 0.95);
-  --well-bg: rgba(15, 23, 42, 0.045);
-  --hover-bg: rgba(15, 23, 42, 0.075);
-  --active-bg: rgba(255, 255, 255, 0.86);
-  --badge-bg: rgba(15, 23, 42, 0.07);
-  --switch-off-bg: rgba(15, 23, 42, 0.18);
-  --accent-text: #db2777;
+  --input-bg: rgba(255, 255, 255, 0.84);
+  --input-focus-bg: rgba(255, 255, 255, 0.97);
+  --well-bg: rgba(15, 23, 42, 0.06);
+  --hover-bg: rgba(15, 23, 42, 0.10);
+  --active-bg: rgba(255, 255, 255, 0.92);
+  --badge-bg: rgba(15, 23, 42, 0.09);
+  --switch-off-bg: rgba(15, 23, 42, 0.24);
+  --accent-text: #be185d;
+  --accent-pill-bg: rgba(219, 39, 119, 0.14);
+  --accent-pill-ring: rgba(219, 39, 119, 0.40);
   --error-text: #be123c;
   --toast-success-text: #047857;
   --toast-error-text: #be123c;
-  --border-subtle: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(15, 23, 42, 0.15);
-  --specular-top: rgba(255, 255, 255, 0.85);
-  --text-primary: rgba(15, 23, 42, 0.92);
-  --text-secondary: rgba(15, 23, 42, 0.64);
-  --text-muted: rgba(15, 23, 42, 0.46);
-  --accent-rgb: 219, 39, 119;
+  --border-subtle: rgba(15, 23, 42, 0.13);
+  --border-strong: rgba(15, 23, 42, 0.24);
+  --specular-top: rgba(255, 255, 255, 0.88);
+  --text-primary: rgba(15, 23, 42, 0.96);
+  --text-secondary: rgba(15, 23, 42, 0.78);
+  --text-muted: rgba(15, 23, 42, 0.60);
+  --accent-rgb: 190, 24, 93;
 }
 
 html,
@@ -99,17 +104,17 @@ body,
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.028;
+  opacity: 0.026;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 180px 180px;
 }
 
 [data-theme="light"] .acrylic-noise::before {
-  opacity: 0.016;
+  opacity: 0.015;
 }
 
-/* Docked sidebar pane: single clean veil, no top specular inset hairline */
+/* Docked sidebar pane: single clean veil, zero top inset hairline */
 .acrylic-pane {
   background: rgba(var(--surface-rgb), var(--acrylic-tint-alpha));
   border-color: var(--border-subtle);
@@ -131,29 +136,31 @@ body,
   background: rgb(var(--solid-pane-rgb));
 }
 
-/* Floating HUD pills & modals that hover over gallery content */
+/* Floating HUD pills, Lightbox controls & modals */
 .acrylic-pill {
   background: rgba(var(--surface-elevated-rgb), var(--acrylic-elevated-alpha));
   backdrop-filter: var(--acrylic-filter);
   -webkit-backdrop-filter: var(--acrylic-filter);
   border: 1px solid var(--border-strong);
   box-shadow:
-    0 8px 28px rgba(0, 0, 0, 0.22),
+    0 8px 28px rgba(0, 0, 0, 0.24),
     inset 0 1px 0 var(--specular-top);
 }
 
 [data-theme="light"] .acrylic-pill {
   box-shadow:
-    0 8px 24px rgba(15, 23, 42, 0.10),
+    0 8px 24px rgba(15, 23, 42, 0.14),
     inset 0 1px 0 var(--specular-top);
 }
 
 .acrylic-card {
-  background: rgba(var(--surface-elevated-rgb), calc(var(--acrylic-tint-alpha) + 0.14));
+  background: rgba(var(--surface-elevated-rgb), var(--acrylic-card-alpha));
   backdrop-filter: var(--acrylic-filter);
   -webkit-backdrop-filter: var(--acrylic-filter);
   border: 1px solid var(--border-subtle);
-  box-shadow: inset 0 1px 0 var(--specular-top);
+  box-shadow:
+    0 2px 12px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 var(--specular-top);
 }
 
 .acrylic-shell[data-solid="true"] .acrylic-card {
@@ -161,13 +168,13 @@ body,
 }
 
 .acrylic-lightbox-veil {
-  background: rgba(6, 8, 12, 0.68);
+  background: rgba(6, 8, 12, 0.72);
   backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
 }
 
 [data-theme="light"] .acrylic-lightbox-veil {
-  background: rgba(15, 18, 26, 0.52);
+  background: rgba(241, 245, 249, 0.68);
 }
 
 ::-webkit-scrollbar {
@@ -180,12 +187,12 @@ body,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.30);
+  background: rgba(100, 116, 139, 0.36);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.52);
+  background: rgba(100, 116, 139, 0.58);
 }
 
 @keyframes shimmer {
@@ -200,9 +207,9 @@ body,
 .skeleton-glass {
   background: linear-gradient(
     110deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.12) 45%,
-    rgba(255, 255, 255, 0.04) 65%
+    rgba(148, 163, 184, 0.08) 25%,
+    rgba(148, 163, 184, 0.20) 45%,
+    rgba(148, 163, 184, 0.08) 65%
   );
   background-size: 200% 100%;
   animation: shimmer 1.8s infinite linear;

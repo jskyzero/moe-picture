@@ -26,20 +26,21 @@ Help you to get moe pictures more easily / 帮助您更好的获取二次元图�
 
 ## 项目结构
 
-前后端分别按 `ts/` 与 `rs/` 命名并分层组织，所有编译产物统一输出到 `build/`：
+前后端按 `src-ts/` 与 `src-rs/` 对称命名并分层组织，静态资源统一在 `assets/`，所有编译产物统一输出到 `build/`：
 
 ```text
 MoePicture/
 ├── .cargo/config.toml              # 统一 Cargo 输出目录至 build/rust，MSVC 静态 CRT 配置
 ├── .github/workflows/release.yml   # Windows MSVC 零 DLL 单文件自动发布工作流
-├── assets/                         # 品牌图标与横幅资源
-├── ts/                             # TypeScript + React 前端层
+├── assets/                         # 品牌与前端静态资源（Vite publicDir）
+├── src-ts/                         # TypeScript + React 前端层
+│   ├── index.html                  # Vite HTML 入口
 │   ├── models/                     # 领域模型与站点元数据
 │   ├── services/                   # Tauri IPC 调用封装
 │   ├── stores/                     # Zustand 全局状态管理
 │   ├── views/                      # 页面级视图（如设置页）
 │   └── components/                 # 可复用 UI 组件（标题栏、侧边栏、瀑布流、大图、监控等）
-├── rs/                             # Rust + Tauri v2 桌面核心层
+├── src-rs/                         # Rust + Tauri v2 桌面核心层
 │   ├── tauri.conf.json             # Tauri 应用配置（frontendDist -> ../build/web）
 │   └── src/
 │       ├── models/                 # 序列化数据结构（Picture / AppConfig / Library 等）
@@ -77,7 +78,7 @@ npx tauri build --no-bundle
 ### 运行后端单元测试
 
 ```bash
-cargo test --manifest-path rs/Cargo.toml
+cargo test --manifest-path src-rs/Cargo.toml
 ```
 
 ### 云端单文件发布（GitHub Actions）

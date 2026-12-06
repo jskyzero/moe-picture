@@ -14,7 +14,7 @@ export function FloatingHud({ onScrollTop }: FloatingHudProps) {
       {/* Top-right Tag & Loading Pills (faithful to UWP ButtonBar.xaml) */}
       <div className="absolute top-[52px] right-4 flex flex-col items-end gap-2">
         <div className="acrylic-pill pointer-events-auto flex items-center gap-2 rounded-xl px-3.5 py-1.5">
-          <span className="text-[11px] font-semibold tracking-wider text-pink-400 uppercase">
+          <span className="text-[11px] font-semibold tracking-wider text-[var(--accent-text)] uppercase">
             {site}
           </span>
           <span className="h-3 w-[1px] bg-[var(--border-strong)]" />
@@ -34,7 +34,7 @@ export function FloatingHud({ onScrollTop }: FloatingHudProps) {
 
         {loading && (
           <div className="acrylic-pill flex items-center gap-2 rounded-xl px-3 py-1.5 text-[13px] font-medium text-[var(--text-primary)]">
-            <Loader2 className="h-4 w-4 animate-spin text-pink-400" />
+            <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-text)]" />
             <span>加载中...</span>
           </div>
         )}
@@ -56,7 +56,7 @@ export function FloatingHud({ onScrollTop }: FloatingHudProps) {
           className="acrylic-pill flex h-12 w-12 items-center justify-center rounded-full text-[var(--text-primary)] transition hover:scale-105 hover:border-pink-400/50 active:scale-95"
         >
           <RefreshCw
-            className={`h-5 w-5 ${loading ? "animate-spin text-pink-400" : ""}`}
+            className={`h-5 w-5 ${loading ? "animate-spin text-[var(--accent-text)]" : ""}`}
           />
         </button>
       </div>

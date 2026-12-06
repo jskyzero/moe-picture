@@ -32,7 +32,7 @@ jobs:
       - name: Cache Rust build artifacts
         uses: swatinem/rust-cache@v2
         with:
-          workspaces: rs -> ../build/rust
+          workspaces: src-rs -> ../build/rust
 
       - name: Install frontend dependencies
         run: npm ci
@@ -41,7 +41,7 @@ jobs:
         run: npm run build
 
       - name: Run Rust unit tests
-        run: cargo test --manifest-path rs/Cargo.toml
+        run: cargo test --manifest-path src-rs/Cargo.toml
 
       - name: Build Tauri standalone executable (static MSVC + WebView2Loader)
         run: npx tauri build --no-bundle --target x86_64-pc-windows-msvc

@@ -27,9 +27,10 @@ const BACKDROP_OPTIONS: {
   label: string;
   desc: string;
 }[] = [
-  { id: "Acrylic", label: "Acrylic 亚克力", desc: "实时模糊桌面与底层窗口" },
-  { id: "Mica", label: "Mica 云母", desc: "Win11 原生壁纸色彩渗透" },
-  { id: "Tabbed", label: "Mica Alt", desc: "更深沉的标签页云母材质" },
+  { id: "Acrylic", label: "Acrylic 亚克力", desc: "Win11 原生磨砂，实时模糊底层窗口" },
+  { id: "Blur", label: "Blur 高透毛玻璃", desc: "更高通透度的实时底层窗口模糊" },
+  { id: "Mica", label: "Mica 云母", desc: "仅渗透桌面壁纸色调（不透底层窗口）" },
+  { id: "Tabbed", label: "Mica Alt", desc: "更深沉的桌面壁纸取色（不透底层窗口）" },
   { id: "Solid", label: "Solid 纯色", desc: "关闭半透，纯色高对比界面" },
 ];
 
@@ -94,7 +95,7 @@ export function SettingsView() {
         {/* 1. Acrylic & Window Vibrancy */}
         <section className="acrylic-card rounded-2xl p-5">
           <div className="mb-4 flex items-center gap-2 text-[14.5px] font-semibold text-[var(--text-primary)]">
-            <Sparkles className="h-4.5 w-4.5 text-pink-400" />
+            <Sparkles className="h-4.5 w-4.5 text-[var(--accent-text)]" />
             <span>视窗材质与亚克力半透细节</span>
           </div>
 
@@ -104,7 +105,7 @@ export function SettingsView() {
               <label className="mb-2 block text-[12.5px] font-medium text-[var(--text-secondary)]">
                 窗口背景材质（Windows 原生 DWM 渲染）
               </label>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
                 {BACKDROP_OPTIONS.map((opt) => {
                   const selected = config.backdrop_mode === opt.id;
                   return (
@@ -171,8 +172,8 @@ export function SettingsView() {
               </div>
               <input
                 type="range"
-                min={35}
-                max={235}
+                min={0}
+                max={230}
                 step={5}
                 value={config.acrylic_opacity}
                 onChange={(e) =>
@@ -195,7 +196,7 @@ export function SettingsView() {
         {/* 2. Content & Layout */}
         <section className="acrylic-card rounded-2xl p-5">
           <div className="mb-4 flex items-center gap-2 text-[14.5px] font-semibold text-[var(--text-primary)]">
-            <ShieldAlert className="h-4.5 w-4.5 text-pink-400" />
+            <ShieldAlert className="h-4.5 w-4.5 text-[var(--accent-text)]" />
             <span>浏览与瀑布流布局</span>
           </div>
 
@@ -250,7 +251,7 @@ export function SettingsView() {
         {/* 3. Storage & Cache */}
         <section className="acrylic-card rounded-2xl p-5">
           <div className="mb-4 flex items-center gap-2 text-[14.5px] font-semibold text-[var(--text-primary)]">
-            <HardDrive className="h-4.5 w-4.5 text-pink-400" />
+            <HardDrive className="h-4.5 w-4.5 text-[var(--accent-text)]" />
             <span>存储路径与缓存管理</span>
           </div>
 
@@ -311,7 +312,7 @@ export function SettingsView() {
         {/* 4. Network Proxy & Booru API Auth */}
         <section className="acrylic-card rounded-2xl p-5">
           <div className="mb-4 flex items-center gap-2 text-[14.5px] font-semibold text-[var(--text-primary)]">
-            <Network className="h-4.5 w-4.5 text-pink-400" />
+            <Network className="h-4.5 w-4.5 text-[var(--accent-text)]" />
             <span>代理设置与图源认证（可选）</span>
           </div>
 
@@ -414,7 +415,7 @@ export function SettingsView() {
         <section className="acrylic-card flex items-center justify-between rounded-2xl p-5">
           <div>
             <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--text-primary)]">
-              <Activity className="h-4.5 w-4.5 text-pink-400" />
+              <Activity className="h-4.5 w-4.5 text-[var(--accent-text)]" />
               <span>性能与资源监控</span>
             </div>
             <div className="mt-0.5 text-[12px] text-[var(--text-secondary)]">

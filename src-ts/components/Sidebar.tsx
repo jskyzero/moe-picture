@@ -151,7 +151,7 @@ export function Sidebar() {
           <Heart
             className={`h-4 w-4 shrink-0 ${
               activeView === "favorites"
-                ? "fill-pink-400 text-pink-400"
+                ? "fill-current text-[var(--accent-text)]"
                 : "text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]"
             }`}
           />
@@ -184,7 +184,7 @@ export function Sidebar() {
           <Clock
             className={`h-4 w-4 shrink-0 ${
               activeView === "history"
-                ? "text-pink-400"
+                ? "text-[var(--accent-text)]"
                 : "text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]"
             }`}
           />
@@ -231,7 +231,7 @@ export function Sidebar() {
           <Settings
             className={`h-4 w-4 shrink-0 ${
               activeView === "settings"
-                ? "text-pink-400"
+                ? "text-[var(--accent-text)]"
                 : "text-[var(--text-muted)]"
             }`}
           />
