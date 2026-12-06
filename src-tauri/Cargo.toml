@@ -1,0 +1,38 @@
+[package]
+name = "moepicture"
+version = "2.0.0"
+description = "Help you to get moe pictures more easily"
+authors = ["jskyzero"]
+edition = "2021"
+
+[lib]
+name = "moepicture_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+window-vibrancy = "0.6"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "socks", "gzip", "brotli"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "fs", "macros", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+quick-xml = "0.37"
+url = "2"
+directories = "6"
+sysinfo = "0.35"
+arboard = "3"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+thiserror = "2"
+chrono = { version = "0.4", features = ["serde"] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
