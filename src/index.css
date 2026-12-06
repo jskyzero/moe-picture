@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --acrylic-tint-alpha: 0.42;
+  --acrylic-canvas-alpha: 0.18;
+  --acrylic-elevated-alpha: 0.62;
+  --acrylic-blur: 26px;
+  --acrylic-filter: blur(26px) saturate(185%);
+  --surface-rgb: 14, 16, 22;
+  --surface-elevated-rgb: 22, 25, 34;
+  --input-bg: rgba(0, 0, 0, 0.22);
+  --input-focus-bg: rgba(0, 0, 0, 0.34);
+  --well-bg: rgba(0, 0, 0, 0.18);
+  --hover-bg: rgba(255, 255, 255, 0.09);
+  --active-bg: rgba(255, 255, 255, 0.14);
+  --badge-bg: rgba(255, 255, 255, 0.10);
+  --switch-off-bg: rgba(255, 255, 255, 0.14);
+  --accent-text: #f9a8d4;
+  --error-text: rgba(254, 205, 211, 0.92);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --specular-top: rgba(255, 255, 255, 0.13);
+  --text-primary: rgba(255, 255, 255, 0.94);
+  --text-secondary: rgba(255, 255, 255, 0.64);
+  --text-muted: rgba(255, 255, 255, 0.42);
+  --accent-rgb: 244, 114, 182;
+}
+
+/* Pure snowy-white Fluent Light Acrylic — radiant & clean, zero muddy grey */
+[data-theme="light"] {
+  color-scheme: light;
+  --acrylic-filter: blur(28px) saturate(145%) brightness(1.06);
+  --surface-rgb: 255, 255, 255;
+  --surface-elevated-rgb: 255, 255, 255;
+  --input-bg: rgba(255, 255, 255, 0.86);
+  --input-focus-bg: rgba(255, 255, 255, 0.96);
+  --well-bg: rgba(255, 255, 255, 0.66);
+  --hover-bg: rgba(15, 23, 42, 0.06);
+  --active-bg: rgba(255, 255, 255, 0.90);
+  --badge-bg: rgba(15, 23, 42, 0.07);
+  --switch-off-bg: rgba(15, 23, 42, 0.16);
+  --accent-text: #db2777;
+  --error-text: #be123c;
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.15);
+  --specular-top: rgba(255, 255, 255, 0.96);
+  --text-primary: rgba(15, 23, 42, 0.92);
+  --text-secondary: rgba(15, 23, 42, 0.64);
+  --text-muted: rgba(15, 23, 42, 0.46);
+  --accent-rgb: 219, 39, 119;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.acrylic-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: rgba(var(--surface-rgb), var(--acrylic-canvas-alpha));
+  transition: background-color 220ms ease;
+}
+
+.acrylic-shell[data-solid="true"] {
+  background: rgb(var(--surface-rgb));
+}
+
+.acrylic-noise::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+[data-theme="light"] .acrylic-noise::before {
+  opacity: 0.018;
+}
+
+.acrylic-pane {
+  background: rgba(var(--surface-rgb), var(--acrylic-tint-alpha));
+  backdrop-filter: var(--acrylic-filter);
+  -webkit-backdrop-filter: var(--acrylic-filter);
+  border-color: var(--border-subtle);
+  box-shadow: inset 0 1px 0 var(--specular-top);
+}
+
+.acrylic-titlebar {
+  background: rgba(var(--surface-rgb), calc(var(--acrylic-tint-alpha) * 0.82));
+  backdrop-filter: var(--acrylic-filter);
+  -webkit-backdrop-filter: var(--acrylic-filter);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.acrylic-pill {
+  background: rgba(var(--surface-elevated-rgb), var(--acrylic-elevated-alpha));
+  backdrop-filter: var(--acrylic-filter);
+  -webkit-backdrop-filter: var(--acrylic-filter);
+  border: 1px solid var(--border-strong);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 var(--specular-top);
+}
+
+[data-theme="light"] .acrylic-pill {
+  box-shadow:
+    0 8px 24px rgba(15, 23, 42, 0.10),
+    inset 0 1px 0 var(--specular-top);
+}
+
+.acrylic-card {
+  background: rgba(var(--surface-elevated-rgb), calc(var(--acrylic-tint-alpha) * 0.90));
+  backdrop-filter: var(--acrylic-filter);
+  -webkit-backdrop-filter: var(--acrylic-filter);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 0 var(--specular-top);
+}
+
+.acrylic-lightbox-veil {
+  background: rgba(6, 8, 12, 0.68);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+}
+
+[data-theme="light"] .acrylic-lightbox-veil {
+  background: rgba(15, 18, 26, 0.56);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.30);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.52);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-glass {
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.12) 45%,
+    rgba(255, 255, 255, 0.04) 65%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.8s infinite linear;
+}
