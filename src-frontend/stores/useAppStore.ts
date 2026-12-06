@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { api } from "../services/api";
+import { getMessages } from "../i18n";
 import type {
   ActiveView,
   CacheStats,
@@ -23,6 +24,7 @@ const DEFAULT_CONFIG: UserConfig = {
   auto_save_on_view: true,
   backdrop_mode: "Acrylic",
   theme: "Dark",
+  language: "Auto",
   acrylic_opacity: 155,
   acrylic_noise: true,
   proxy_url: "",
@@ -266,22 +268,24 @@ export const useAppStore = create<AppStore>((set, get) => ({
       }
     } catch (e) {
       set({ config: prev });
+      const t = getMessages(prev.language);
       get().pushToast(
-        `保存设置失败: ${e instanceof Error ? e.message : String(e)}`,
+        t.toastConfigSaveFailed(e instanceof Error ? e.message : String(e)),
         "error",
       );
     }
   },
 
   resetPaths: async () => {
+    const t = getMessages(get().config.language);
     try {
       const cfg = await api.resetConfigPaths();
       set({ config: cfg });
-      get().pushToast("已重置保存与缓存路径为默认位置", "success");
+      get().pushToast(t.toastPathsReset, "success");
       void get().refreshCacheStats();
     } catch (e) {
       get().pushToast(
-        `重置路径失败: ${e instanceof Error ? e.message : String(e)}`,
+        t.toastPathsResetFailed(e instanceof Error ? e.message : String(e)),
         "error",
       );
     }
@@ -297,37 +301,40 @@ export const useAppStore = create<AppStore>((set, get) => ({
   },
 
   clearCache: async () => {
+    const t = getMessages(get().config.language);
     try {
       const stats = await api.clearCache();
       set({ cacheStats: stats });
-      get().pushToast("缩略图缓存已清空", "success");
+      get().pushToast(t.toastCacheCleared, "success");
     } catch (e) {
       get().pushToast(
-        `清空缓存失败: ${e instanceof Error ? e.message : String(e)}`,
+        t.toastCacheClearFailed(e instanceof Error ? e.message : String(e)),
         "error",
       );
     }
   },
 
   toggleFavorite: async (item) => {
+    const t = getMessages(get().config.language);
     const wasFav = get().isFavorite(item);
     try {
       const library = await api.toggleFavorite(item);
       set({ library });
-      get().pushToast(wasFav ? "已取消收藏" : "已加入收藏夹", "success");
+      get().pushToast(wasFav ? t.toastUnfavorited : t.toastFavorited, "success");
     } catch (e) {
       get().pushToast(
-        `收藏操作失败: ${e instanceof Error ? e.message : String(e)}`,
+        t.toastFavoriteFailed(e instanceof Error ? e.message : String(e)),
         "error",
       );
     }
   },
 
   clearHistory: async () => {
+    const t = getMessages(get().config.language);
     try {
       const library = await api.clearHistory();
       set({ library });
-      get().pushToast("浏览历史已清空", "info");
+      get().pushToast(t.toastHistoryCleared, "info");
     } catch {
       // ignore
     }

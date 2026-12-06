@@ -7,10 +7,12 @@ import {
   Settings,
   X,
 } from "lucide-react";
+import { useI18n } from "../i18n";
 import { useAppStore } from "../stores/useAppStore";
 import { ALL_SITES } from "../models";
 
 export function Sidebar() {
+  const { t } = useI18n();
   const {
     activeView,
     site,
@@ -53,7 +55,7 @@ export function Sidebar() {
         {sidebarCollapsed ? (
           <button
             onClick={toggleSidebar}
-            title="搜索标签"
+            title={t.searchTooltip}
             className="flex h-9 w-full items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--well-bg)] text-[var(--text-secondary)] transition hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
           >
             <Search className="h-4 w-4" />
@@ -65,14 +67,14 @@ export function Sidebar() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜索标签 (英文空格分隔)"
+              placeholder={t.searchPlaceholder}
               className="h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--input-bg)] pr-7 pl-8 text-[12.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-pink-400/60 focus:bg-[var(--input-focus-bg)] focus:outline-none"
             />
             {query && (
               <button
                 type="button"
                 onClick={handleClearSearch}
-                title="清空搜索"
+                title={t.clearSearch}
                 className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-3.5 w-3.5" />
@@ -86,17 +88,18 @@ export function Sidebar() {
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 pb-2">
         {!sidebarCollapsed && (
           <div className="px-2.5 pt-1 pb-1.5 text-[10.5px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-            图源站点
+            {t.sources}
           </div>
         )}
 
         {ALL_SITES.map((s) => {
           const isActive = activeView === "gallery" && site === s.id;
+          const desc = t.siteDesc[s.id];
           return (
             <button
               key={s.id}
               onClick={() => void selectSite(s.id)}
-              title={sidebarCollapsed ? `${s.label} — ${s.desc}` : s.desc}
+              title={sidebarCollapsed ? `${s.label} — ${desc}` : desc}
               className={`group relative flex w-full items-center rounded-lg py-1.5 text-left text-[13px] transition ${
                 sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-2.5"
               } ${
@@ -111,7 +114,7 @@ export function Sidebar() {
               <span
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[12px] font-bold tracking-tight transition ${
                   isActive
-                    ? "bg-pink-500/18 text-[var(--accent-text)] ring-1 ring-pink-400/45"
+                    ? "bg-[var(--accent-pill-bg)] text-[var(--accent-text)] ring-1 ring-[var(--accent-pill-ring)]"
                     : "bg-[var(--badge-bg)] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -130,13 +133,13 @@ export function Sidebar() {
 
         {!sidebarCollapsed && (
           <div className="px-2.5 pb-1.5 text-[10.5px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-            个人图库
+            {t.library}
           </div>
         )}
 
         <button
           onClick={() => setActiveView("favorites")}
-          title="收藏夹"
+          title={t.favorites}
           className={`group relative flex w-full items-center rounded-lg py-2 text-left text-[13px] transition ${
             sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-2.5"
           } ${
@@ -157,7 +160,7 @@ export function Sidebar() {
           />
           {!sidebarCollapsed && (
             <>
-              <span className="flex-1 truncate">收藏夹</span>
+              <span className="flex-1 truncate">{t.favorites}</span>
               {library.favorites.length > 0 && (
                 <span className="rounded-full bg-[var(--badge-bg)] px-1.5 py-0.5 text-[10.5px] text-[var(--text-secondary)]">
                   {library.favorites.length}
@@ -169,7 +172,7 @@ export function Sidebar() {
 
         <button
           onClick={() => setActiveView("history")}
-          title="浏览历史"
+          title={t.history}
           className={`group relative flex w-full items-center rounded-lg py-2 text-left text-[13px] transition ${
             sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-2.5"
           } ${
@@ -190,7 +193,7 @@ export function Sidebar() {
           />
           {!sidebarCollapsed && (
             <>
-              <span className="flex-1 truncate">浏览历史</span>
+              <span className="flex-1 truncate">{t.history}</span>
               {library.history.length > 0 && (
                 <span className="rounded-full bg-[var(--badge-bg)] px-1.5 py-0.5 text-[10.5px] text-[var(--text-secondary)]">
                   {library.history.length}
@@ -205,18 +208,18 @@ export function Sidebar() {
       <div className="space-y-0.5 border-t border-[var(--border-subtle)] p-2">
         <button
           onClick={() => setPerfModalOpen(true)}
-          title="性能监控"
+          title={t.performance}
           className={`flex w-full items-center rounded-lg py-2 text-[13px] text-[var(--text-secondary)] transition hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)] ${
             sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-2.5"
           }`}
         >
           <Activity className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-          {!sidebarCollapsed && <span className="truncate">性能监控</span>}
+          {!sidebarCollapsed && <span className="truncate">{t.performance}</span>}
         </button>
 
         <button
           onClick={() => setActiveView("settings")}
-          title="设置"
+          title={t.settings}
           className={`relative flex w-full items-center rounded-lg py-2 text-[13px] transition ${
             sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-2.5"
           } ${
@@ -235,7 +238,7 @@ export function Sidebar() {
                 : "text-[var(--text-muted)]"
             }`}
           />
-          {!sidebarCollapsed && <span className="truncate">设置</span>}
+          {!sidebarCollapsed && <span className="truncate">{t.settings}</span>}
         </button>
       </div>
     </aside>

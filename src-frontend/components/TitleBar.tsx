@@ -11,10 +11,12 @@ import {
   Sun,
   X,
 } from "lucide-react";
+import { useI18n } from "../i18n";
 import { useAppStore } from "../stores/useAppStore";
 
 export function TitleBar() {
   const [maximized, setMaximized] = useState(false);
+  const { t } = useI18n();
   const {
     activeView,
     site,
@@ -66,14 +68,15 @@ export function TitleBar() {
     activeView === "gallery"
       ? `${site}${searchTag ? ` · #${searchTag}` : ""}`
       : activeView === "favorites"
-        ? "收藏夹"
+        ? t.favorites
         : activeView === "history"
-          ? "浏览历史"
-          : "设置";
+          ? t.history
+          : t.settings;
 
   const cycleBackdrop = () => {
-    const order = ["Acrylic", "Blur", "Mica", "Tabbed", "Solid"] as const;
-    const next = order[(order.indexOf(config.backdrop_mode) + 1) % order.length];
+    const order = ["Acrylic", "Mica", "Solid"] as const;
+    const idx = order.indexOf(config.backdrop_mode);
+    const next = order[(idx + 1) % order.length];
     void updateConfig({ backdrop_mode: next });
   };
 
@@ -90,7 +93,7 @@ export function TitleBar() {
       <div className="flex items-center gap-1.5" data-tauri-drag-region>
         <button
           onClick={toggleSidebar}
-          title="展开/折叠侧边栏"
+          title={t.toggleSidebar}
           className="flex h-7 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
         >
           <PanelLeft className="h-4 w-4" />
@@ -99,7 +102,7 @@ export function TitleBar() {
         {showBack && (
           <button
             onClick={handleBack}
-            title="返回"
+            title={t.back}
             className="flex h-7 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -132,11 +135,11 @@ export function TitleBar() {
         </div>
       </div>
 
-      {/* Right: Quick Acrylic/Theme toggles + Win11 Window Controls */}
+      {/* Right: Quick Backdrop/Theme toggles + Window Controls */}
       <div className="flex h-full items-center">
         <button
           onClick={cycleBackdrop}
-          title={`当前视窗材质：${config.backdrop_mode}（点击切换）`}
+          title={t.backdropTooltip(config.backdrop_mode)}
           className="mr-1 flex h-6 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--well-bg)] px-2.5 text-[11px] font-medium text-[var(--text-secondary)] transition hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
         >
           <Sparkles className="h-3 w-3 text-[var(--accent-text)]" />
@@ -145,7 +148,7 @@ export function TitleBar() {
 
         <button
           onClick={toggleTheme}
-          title={config.theme === "Dark" ? "切换浅色主题" : "切换深色主题"}
+          title={config.theme === "Dark" ? t.switchLight : t.switchDark}
           className="mr-2 flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-secondary)] transition hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
         >
           {config.theme === "Dark" ? (
@@ -157,7 +160,7 @@ export function TitleBar() {
 
         <button
           onClick={handleMinimize}
-          title="最小化"
+          title={t.minimize}
           className="flex h-full w-11 items-center justify-center text-[var(--text-secondary)] transition hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
         >
           <Minus className="h-3.5 w-3.5" />
@@ -165,7 +168,7 @@ export function TitleBar() {
 
         <button
           onClick={handleMaximize}
-          title={maximized ? "向下还原" : "最大化"}
+          title={maximized ? t.restore : t.maximize}
           className="flex h-full w-11 items-center justify-center text-[var(--text-secondary)] transition hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
         >
           {maximized ? (
@@ -177,7 +180,7 @@ export function TitleBar() {
 
         <button
           onClick={handleClose}
-          title="关闭"
+          title={t.close}
           className="flex h-full w-11 items-center justify-center text-[var(--text-secondary)] transition hover:bg-[#c42b1c] hover:text-white"
         >
           <X className="h-4 w-4" />

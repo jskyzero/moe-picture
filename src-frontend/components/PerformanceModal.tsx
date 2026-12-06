@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { Activity, Cpu, Download, HardDrive, MemoryStick, X } from "lucide-react";
+import { useI18n } from "../i18n";
 import { api } from "../services/api";
 import { useAppStore } from "../stores/useAppStore";
 import type { PerfSnapshot } from "../models";
 
 export function PerformanceModal() {
+  const { t } = useI18n();
   const { perfModalOpen, setPerfModalOpen } = useAppStore();
   const [samples, setSamples] = useState<PerfSnapshot[]>([]);
 
@@ -50,7 +52,7 @@ export function PerformanceModal() {
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2 text-[15px] font-semibold">
             <Activity className="h-4.5 w-4.5 text-[var(--accent-text)]" />
-            <span>性能监控（实时进程指标）</span>
+            <span>{t.performance}</span>
           </div>
           <button
             onClick={() => setPerfModalOpen(false)}
@@ -63,36 +65,38 @@ export function PerformanceModal() {
         <div className="grid grid-cols-2 gap-3">
           <MetricCard
             icon={<MemoryStick className="h-4 w-4 text-sky-500" />}
-            label="Rust 进程内存"
+            label={t.perfMemory}
             value={latest ? `${latest.memory_mb.toFixed(1)} MB` : "--"}
             sub={
               latest
-                ? `变化 ${memDelta >= 0 ? "+" : ""}${memDelta.toFixed(2)} MB/s`
-                : "采样中"
+                ? t.perfMemoryDelta(
+                    `${memDelta >= 0 ? "+" : ""}${memDelta.toFixed(2)}`,
+                  )
+                : t.perfSampling
             }
           />
           <MetricCard
             icon={<Cpu className="h-4 w-4 text-[var(--accent-text)]" />}
-            label="CPU 占用"
+            label={t.perfCpu}
             value={latest ? `${latest.cpu_percent.toFixed(1)} %` : "--"}
-            sub="实时采样 (1s)"
+            sub={t.perfRealtime}
           />
           <MetricCard
             icon={<HardDrive className="h-4 w-4 text-emerald-500" />}
-            label="磁盘读取"
+            label={t.perfDiskRead}
             value={latest ? `${latest.disk_read_delta_kb.toFixed(1)} KB/s` : "--"}
             sub={
-              latest ? `累计 ${latest.disk_read_total_mb.toFixed(2)} MB` : "--"
+              latest ? t.perfTotal(latest.disk_read_total_mb.toFixed(2)) : "--"
             }
           />
           <MetricCard
             icon={<HardDrive className="h-4 w-4 text-amber-500" />}
-            label="磁盘写入"
+            label={t.perfDiskWrite}
             value={
               latest ? `${latest.disk_write_delta_kb.toFixed(1)} KB/s` : "--"
             }
             sub={
-              latest ? `累计 ${latest.disk_write_total_mb.toFixed(2)} MB` : "--"
+              latest ? t.perfTotal(latest.disk_write_total_mb.toFixed(2)) : "--"
             }
           />
         </div>
@@ -100,19 +104,18 @@ export function PerformanceModal() {
         <div className="mt-3 flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--well-bg)] px-3.5 py-2.5 text-[12.5px]">
           <div className="flex items-center gap-2 text-[var(--text-secondary)]">
             <Download className="h-4 w-4 text-[var(--accent-text)]" />
-            <span>当前并发图片下载任务</span>
+            <span>{t.perfDownloads}</span>
           </div>
           <span className="font-mono text-[14px] font-semibold text-[var(--accent-text)]">
             {latest ? latest.active_downloads : 0}
           </span>
         </div>
 
-        {/* Memory trend sparkline */}
         {samples.length > 1 && (
           <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--well-bg)] p-3">
             <div className="mb-1.5 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-              <span>内存走势（最近 {samples.length} 秒）</span>
-              <span>单位：MB</span>
+              <span>{t.perfTrend(samples.length)}</span>
+              <span>{t.perfUnitMb}</span>
             </div>
             <Sparkline values={samples.map((s) => s.memory_mb)} />
           </div>

@@ -8,6 +8,7 @@ import { PerformanceModal } from "./components/PerformanceModal";
 import { SettingsView } from "./views/SettingsView";
 import { Sidebar } from "./components/Sidebar";
 import { TitleBar } from "./components/TitleBar";
+import { useI18n } from "./i18n";
 import { useAppStore } from "./stores/useAppStore";
 
 export default function App() {
@@ -25,6 +26,7 @@ export default function App() {
     updateConfig,
     clearHistory,
   } = useAppStore();
+  const { locale, t } = useI18n();
 
   const galleryScrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -32,17 +34,20 @@ export default function App() {
     void init();
   }, [init]);
 
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
   // Synchronize live acrylic CSS variables & theme attributes
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme", config.theme === "Light" ? "light" : "dark");
 
-    // Single-layer veil alpha per non-overlapping zone (0% -> truly raw crystal-clear DWM backdrop!)
+    // Single-layer veil alpha per non-overlapping zone (0% -> raw native DWM backdrop)
     const norm = Math.max(0, Math.min(0.92, config.acrylic_opacity / 255));
     const isLight = config.theme === "Light";
     const isSolid = config.backdrop_mode === "Solid";
-    const isMica =
-      config.backdrop_mode === "Mica" || config.backdrop_mode === "Tabbed";
+    const isMica = config.backdrop_mode === "Mica";
 
     const canvasAlpha = isSolid
       ? 1
@@ -131,18 +136,18 @@ export default function App() {
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3">
                 <div>
                   <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">
-                    收藏夹
+                    {t.favorites}
                   </h2>
                   <p className="text-[12px] text-[var(--text-muted)]">
-                    共收藏 {favoriteItems.length} 张图片
+                    {t.favoritesCount(favoriteItems.length)}
                   </p>
                 </div>
               </div>
               <div className="min-h-0 flex-1">
                 <MasonryWall
                   items={favoriteItems}
-                  emptyTitle="收藏夹还是空的"
-                  emptySubtitle="悬停在任意图片卡片上点击爱心，或在大图预览右侧收藏"
+                  emptyTitle={t.favoritesEmptyTitle}
+                  emptySubtitle={t.favoritesEmptySubtitle}
                 />
               </div>
             </div>
@@ -153,10 +158,10 @@ export default function App() {
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3">
                 <div>
                   <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">
-                    浏览历史
+                    {t.history}
                   </h2>
                   <p className="text-[12px] text-[var(--text-muted)]">
-                    最近查看的 {historyItems.length} 张图片（最多保留 200 条）
+                    {t.historyCount(historyItems.length)}
                   </p>
                 </div>
                 {historyItems.length > 0 && (
@@ -165,15 +170,15 @@ export default function App() {
                     className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--well-bg)] px-3 py-1.5 text-[12px] text-[var(--text-secondary)] transition hover:bg-red-500/20 hover:text-[var(--text-primary)]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    清空历史
+                    {t.clearHistory}
                   </button>
                 )}
               </div>
               <div className="min-h-0 flex-1">
                 <MasonryWall
                   items={historyItems}
-                  emptyTitle="暂无浏览记录"
-                  emptySubtitle="点击任意图片查看大图后，会自动记录到这里"
+                  emptyTitle={t.historyEmptyTitle}
+                  emptySubtitle={t.historyEmptySubtitle}
                 />
               </div>
             </div>

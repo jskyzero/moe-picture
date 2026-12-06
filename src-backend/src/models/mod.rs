@@ -71,17 +71,25 @@ pub enum RatingType {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BackdropMode {
-    Acrylic,
-    Blur,
     Mica,
-    Tabbed,
     Solid,
+    #[serde(other)]
+    Acrylic,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ThemeMode {
     Dark,
     Light,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LanguageMode {
+    ZhCn,
+    ZhTw,
+    En,
+    #[serde(other)]
+    Auto,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -94,9 +102,10 @@ pub struct UserConfig {
     pub auto_save_on_view: bool,
     pub backdrop_mode: BackdropMode,
     pub theme: ThemeMode,
-    /// Native DWM / CSS acrylic veil opacity (0..=230)
+    pub language: LanguageMode,
+    /// Translucent veil opacity (0..=230)
     pub acrylic_opacity: u8,
-    /// Subtle Fluent luminosity noise texture
+    /// Subtle frosted noise texture
     pub acrylic_noise: bool,
     pub proxy_url: String,
     pub gelbooru_api_key: String,
@@ -117,6 +126,7 @@ impl Default for UserConfig {
             auto_save_on_view: true,
             backdrop_mode: BackdropMode::Acrylic,
             theme: ThemeMode::Dark,
+            language: LanguageMode::Auto,
             acrylic_opacity: 155,
             acrylic_noise: true,
             proxy_url: String::new(),

@@ -81,7 +81,7 @@ export const api = {
     const selected = await save({
       defaultPath: suggestedName,
       filters: [
-        { name: "图片文件", extensions: [ext, "png", "jpg", "jpeg", "webp"] },
+        { name: "Image", extensions: [ext, "png", "jpg", "jpeg", "webp"] },
       ],
     });
     return typeof selected === "string" ? selected : null;

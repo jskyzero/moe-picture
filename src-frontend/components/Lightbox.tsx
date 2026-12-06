@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -15,6 +15,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import { useI18n } from "../i18n";
 import { api } from "../services/api";
 import { useAppStore } from "../stores/useAppStore";
 
@@ -26,6 +27,7 @@ function formatBytes(bytes: number): string {
 }
 
 export function Lightbox() {
+  const { t } = useI18n();
   const {
     lightboxIndex,
     lightboxItems,
@@ -39,9 +41,12 @@ export function Lightbox() {
 
   const [showTags, setShowTags] = useState(false);
   const [useOriginal, setUseOriginal] = useState(false);
-  // Highest-resolution image URL already decoded for the current picture (preview -> sample -> source)
+  // Tracks the highest-resolution decoded URL for the current image (preview -> sample -> source)
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
+
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [stageSize, setStageSize] = useState({ w: 1080, h: 720 });
 
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -56,7 +61,23 @@ export function Lightbox() {
   const item =
     lightboxIndex !== null ? lightboxItems[lightboxIndex] ?? null : null;
 
-  // Reset zoom & progressive image state when switching picture
+  // Measure available stage size so preview is scaled to the exact final full-image box
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setStageSize({ w: rect.width, h: rect.height });
+      }
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [lightboxIndex]);
+
+  // Reset zoom & progressive state when switching image
   useEffect(() => {
     setScale(1);
     setOffset({ x: 0, y: 0 });
@@ -64,7 +85,7 @@ export function Lightbox() {
     setUseOriginal(false);
   }, [lightboxIndex]);
 
-  // Keyboard navigation: Esc, Left, Right, +/-
+  // Keyboard navigation: Esc, Left, Right, +/-, 0
   useEffect(() => {
     if (!item) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -94,17 +115,33 @@ export function Lightbox() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [item, closeLightbox, navigateLightbox]);
 
+  // Compute exact final pixel dimensions fitted inside the stage
+  const fittedBox = useMemo(() => {
+    if (!item) return { width: 0, height: 0 };
+    const imgW = Math.max(1, item.width || item.preview_width || 800);
+    const imgH = Math.max(1, item.height || item.preview_height || 600);
+    const availW = Math.max(240, stageSize.w - 148);
+    const availH = Math.max(200, stageSize.h - 104);
+    const containRatio = Math.min(availW / imgW, availH / imgH);
+    const finalRatio = Number.isFinite(containRatio) && containRatio > 0 ? containRatio : 1;
+    return {
+      width: Math.max(120, Math.round(imgW * finalRatio)),
+      height: Math.max(120, Math.round(imgH * finalRatio)),
+    };
+  }, [item, stageSize]);
+
   if (!item || lightboxIndex === null) return null;
 
   const favored = isFavorite(item);
   const targetSrc = useOriginal ? item.source_src : item.sample_src;
   const targetReady = loadedSrc === targetSrc;
-  // Base layer stays crisp at full opacity: preview_src initially, or sample_src while upgrading to source_src
   const baseSrc = loadedSrc ?? item.preview_src;
   const hasPrev = lightboxIndex > 0;
   const hasNext = lightboxIndex < lightboxItems.length - 1;
-  const imgAspect =
-    item.width > 0 && item.height > 0 ? `${item.width} / ${item.height}` : undefined;
+
+  // Apply gentle Gaussian blur ONLY while showing an upscaled low-res thumbnail (not when sample is already crisp)
+  const previewBaseW = Math.max(1, item.preview_width || 180);
+  const showingUpscaledPreview = !loadedSrc && fittedBox.width > previewBaseW * 1.35;
 
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
@@ -157,10 +194,10 @@ export function Lightbox() {
       if (!dest) return;
       setBusyAction("download");
       await api.savePictureToPath(item.site, item.source_url, dest);
-      pushToast("原图保存成功", "success");
+      pushToast(t.toastImageSaved, "success");
     } catch (e) {
       pushToast(
-        `保存失败: ${e instanceof Error ? e.message : String(e)}`,
+        t.toastImageSaveFailed(e instanceof Error ? e.message : String(e)),
         "error",
       );
     } finally {
@@ -176,10 +213,10 @@ export function Lightbox() {
         `${item.id}_${item.title}`,
         item.sample_url,
       );
-      pushToast("已复制图片到剪贴板", "success");
+      pushToast(t.toastImageCopied, "success");
     } catch (e) {
       pushToast(
-        `复制失败: ${e instanceof Error ? e.message : String(e)}`,
+        t.toastImageCopyFailed(e instanceof Error ? e.message : String(e)),
         "error",
       );
     } finally {
@@ -198,7 +235,7 @@ export function Lightbox() {
       );
     } catch (e) {
       pushToast(
-        `定位文件失败: ${e instanceof Error ? e.message : String(e)}`,
+        t.toastRevealFailed(e instanceof Error ? e.message : String(e)),
         "error",
       );
     } finally {
@@ -241,10 +278,10 @@ export function Lightbox() {
               ? "bg-[var(--accent-pill-bg)] text-[var(--accent-text)] ring-1 ring-[var(--accent-pill-ring)]"
               : "bg-[var(--well-bg)] text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
           }`}
-          title="切换预览大图 / 无损原图"
+          title={t.toggleQuality}
         >
           <Sparkles className="h-3 w-3" />
-          {useOriginal ? "原图" : "高清预览"}
+          {useOriginal ? t.original : t.sample}
         </button>
 
         {!targetReady && (
@@ -252,7 +289,7 @@ export function Lightbox() {
             <span className="h-3 w-[1px] bg-[var(--border-strong)]" />
             <span className="flex items-center gap-1 text-[11px] text-[var(--text-secondary)]">
               <Loader2 className="h-3 w-3 animate-spin text-[var(--accent-text)]" />
-              {useOriginal ? "原图加载中" : "高清加载中"}
+              {useOriginal ? t.loadingOriginal : t.loadingSample}
             </span>
           </>
         )}
@@ -269,7 +306,7 @@ export function Lightbox() {
           e.stopPropagation();
           closeLightbox();
         }}
-        title="关闭 (Esc)"
+        title={t.closeEsc}
         className="acrylic-pill absolute top-4 right-5 z-40 flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] transition hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
       >
         <X className="h-4.5 w-4.5" />
@@ -282,7 +319,7 @@ export function Lightbox() {
             e.stopPropagation();
             navigateLightbox(-1);
           }}
-          title="上一张 (←)"
+          title={t.prevImage}
           className="acrylic-pill absolute left-5 z-30 flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)] transition hover:scale-105 hover:text-[var(--text-primary)]"
         >
           <ChevronLeft className="h-6 w-6" />
@@ -294,16 +331,17 @@ export function Lightbox() {
             e.stopPropagation();
             navigateLightbox(1);
           }}
-          title="下一张 (→)"
+          title={t.nextImage}
           className="acrylic-pill absolute right-20 z-30 flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)] transition hover:scale-105 hover:text-[var(--text-primary)]"
         >
           <ChevronRight className="h-6 w-6" />
         </button>
       )}
 
-      {/* Center Progressive Image Stage: instant preview -> seamless hi-res crossfade */}
+      {/* Center Progressive Image Stage: pixel-locked final box -> soft-blurred scaled preview -> seamless hi-res crossfade */}
       <div
-        className="relative flex h-full w-full items-center justify-center p-10"
+        ref={stageRef}
+        className="relative flex h-full w-full items-center justify-center"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -312,21 +350,26 @@ export function Lightbox() {
           onClick={(e) => e.stopPropagation()}
           onDoubleClick={handleToggleZoom}
           style={{
-            aspectRatio: imgAspect,
+            width: `${fittedBox.width}px`,
+            height: `${fittedBox.height}px`,
             transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
             cursor: scale > 1 ? "grab" : "zoom-in",
           }}
-          className="relative flex max-h-[calc(100vh-110px)] max-w-[calc(100vw-160px)] items-center justify-center overflow-hidden rounded-xl shadow-[0_24px_64px_rgba(0,0,0,0.42)]"
+          className="relative overflow-hidden rounded-xl bg-[var(--well-bg)] shadow-[0_24px_64px_rgba(0,0,0,0.42)]"
         >
-          {/* Base layer: already-cached preview (or sample when upgrading to original) shown instantly */}
+          {/* Base layer: scaled proportionally to exact final image size, gently Gaussian-blurred if low-res */}
           <img
             src={baseSrc}
             alt={item.title}
             draggable={false}
-            className="block max-h-[calc(100vh-110px)] max-w-[calc(100vw-160px)] h-full w-full object-contain"
+            className={`h-full w-full object-cover transition-[filter,transform] duration-300 ease-out ${
+              showingUpscaledPreview
+                ? "scale-[1.03] blur-[7px]"
+                : "scale-100 blur-0"
+            }`}
           />
 
-          {/* Progressive high-res overlay: decodes in background, crossfades smoothly once ready */}
+          {/* Progressive high-res layer: decodes in background and smoothly replaces the blurred placeholder in-place */}
           {targetSrc && targetSrc !== baseSrc && (
             <img
               key={targetSrc}
@@ -334,22 +377,29 @@ export function Lightbox() {
               alt={item.title}
               draggable={false}
               onLoad={() => setLoadedSrc(targetSrc)}
-              className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-200 ${
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ease-out ${
                 targetReady ? "opacity-100" : "opacity-0"
               }`}
             />
           )}
+
+          {/* Subtle top loading shimmer while upgrading resolution */}
+          {!targetReady && (
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] overflow-hidden bg-black/15">
+              <div className="skeleton-glass h-full w-full bg-pink-400/75" />
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Right-side Floating Acrylic Action Dock */}
+      {/* Right-side Floating Action Dock */}
       <div
         onClick={(e) => e.stopPropagation()}
         className="acrylic-pill absolute right-4 z-40 flex flex-col items-center gap-1 rounded-2xl p-1.5"
       >
         <DockButton
           active={showTags}
-          title="查看标签与详情"
+          title={t.tagsAndInfo}
           onClick={() => setShowTags((v) => !v)}
         >
           <Tag className="h-4.5 w-4.5" />
@@ -357,7 +407,7 @@ export function Lightbox() {
 
         <DockButton
           active={favored}
-          title={favored ? "取消收藏" : "加入收藏"}
+          title={favored ? t.removeFavorite : t.addFavorite}
           onClick={() => void toggleFavorite(item)}
         >
           <Heart
@@ -368,7 +418,7 @@ export function Lightbox() {
         </DockButton>
 
         <DockButton
-          title="另存为原图"
+          title={t.saveOriginal}
           loading={busyAction === "download"}
           onClick={() => void handleDownload()}
         >
@@ -376,7 +426,7 @@ export function Lightbox() {
         </DockButton>
 
         <DockButton
-          title="复制图片到剪贴板"
+          title={t.copyImage}
           loading={busyAction === "copy"}
           onClick={() => void handleCopyImage()}
         >
@@ -384,7 +434,7 @@ export function Lightbox() {
         </DockButton>
 
         <DockButton
-          title="在文件夹中定位"
+          title={t.revealFile}
           loading={busyAction === "reveal"}
           onClick={() => void handleRevealFile()}
         >
@@ -392,7 +442,7 @@ export function Lightbox() {
         </DockButton>
 
         <DockButton
-          title="在浏览器中打开原站页面"
+          title={t.openSourcePage}
           onClick={() => void api.openExternalUrl(item.source_page)}
         >
           <ExternalLink className="h-4.5 w-4.5" />
@@ -401,13 +451,13 @@ export function Lightbox() {
         <div className="my-0.5 h-[1px] w-6 bg-[var(--border-subtle)]" />
 
         <DockButton
-          title="放大 (+)"
+          title={t.zoomIn}
           onClick={() => setScale((s) => Math.min(5, +(s + 0.35).toFixed(2)))}
         >
           <ZoomIn className="h-4 w-4" />
         </DockButton>
         <DockButton
-          title="缩小 (-)"
+          title={t.zoomOut}
           onClick={() =>
             setScale((s) => {
               const next = Math.max(1, +(s - 0.35).toFixed(2));
@@ -420,7 +470,7 @@ export function Lightbox() {
         </DockButton>
         {scale > 1 && (
           <DockButton
-            title="重置缩放 (0)"
+            title={t.resetZoom}
             onClick={() => {
               setScale(1);
               setOffset({ x: 0, y: 0 });
@@ -443,10 +493,22 @@ export function Lightbox() {
                 {item.title}
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-3 text-[11.5px] text-[var(--text-secondary)]">
-                <span>站点：{item.site}</span>
-                <span>评级：{item.rating || "unknown"}</span>
-                {item.score !== 0 && <span>评分：{item.score}</span>}
-                {item.author && <span>作者：{item.author}</span>}
+                <span>
+                  {t.metaSite}: {item.site}
+                </span>
+                <span>
+                  {t.metaRating}: {item.rating || "unknown"}
+                </span>
+                {item.score !== 0 && (
+                  <span>
+                    {t.metaScore}: {item.score}
+                  </span>
+                )}
+                {item.author && (
+                  <span>
+                    {t.metaAuthor}: {item.author}
+                  </span>
+                )}
               </div>
             </div>
             <button

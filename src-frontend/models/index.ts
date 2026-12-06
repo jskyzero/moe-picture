@@ -9,18 +9,18 @@ export const ALL_SITES: {
   id: WebsiteType;
   label: string;
   initial: string;
-  desc: string;
 }[] = [
-  { id: "Yande", label: "Yande.re", initial: "Y", desc: "高清插画与画册扫描" },
-  { id: "Konachan", label: "Konachan", initial: "K", desc: "高分辨率二次元壁纸" },
-  { id: "Safebooru", label: "Safebooru", initial: "S", desc: "全年龄安全向图库" },
-  { id: "Danbooru", label: "Danbooru", initial: "D", desc: "最丰富的标签图库（多标签可配 Key）" },
-  { id: "Gelbooru", label: "Gelbooru", initial: "G", desc: "海量综合动漫图站（需在设置配 Key）" },
+  { id: "Yande", label: "Yande.re", initial: "Y" },
+  { id: "Konachan", label: "Konachan", initial: "K" },
+  { id: "Safebooru", label: "Safebooru", initial: "S" },
+  { id: "Danbooru", label: "Danbooru", initial: "D" },
+  { id: "Gelbooru", label: "Gelbooru", initial: "G" },
 ];
 
 export type RatingType = "Safe" | "All";
-export type BackdropMode = "Acrylic" | "Blur" | "Mica" | "Tabbed" | "Solid";
+export type BackdropMode = "Acrylic" | "Mica" | "Solid";
 export type ThemeMode = "Dark" | "Light";
+export type LanguageMode = "Auto" | "ZhCn" | "ZhTw" | "En";
 export type ActiveView = "gallery" | "favorites" | "history" | "settings";
 
 export interface UserConfig {
@@ -31,6 +31,7 @@ export interface UserConfig {
   auto_save_on_view: boolean;
   backdrop_mode: BackdropMode;
   theme: ThemeMode;
+  language: LanguageMode;
   acrylic_opacity: number;
   acrylic_noise: boolean;
   proxy_url: string;

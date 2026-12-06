@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Heart, ImageOff, Loader2, ShieldAlert } from "lucide-react";
+import { useI18n } from "../i18n";
 import { useAppStore } from "../stores/useAppStore";
 import type { PictureItem } from "../models";
 
@@ -28,10 +29,11 @@ export function MasonryWall({
   filteredOutCount = 0,
   onShowAllRatings,
   onLoadMore,
-  emptyTitle = "暂无图片",
-  emptySubtitle = "尝试更换图源、调整评级或清空搜索标签",
+  emptyTitle,
+  emptySubtitle,
   scrollContainerRef,
 }: MasonryWallProps) {
+  const { t } = useI18n();
   const internalScrollRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = scrollContainerRef ?? internalScrollRef;
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -119,10 +121,10 @@ export function MasonryWall({
               <>
                 <ShieldAlert className="mb-3 h-10 w-10 text-[var(--accent-text)]" />
                 <div className="text-[15px] font-medium text-[var(--text-primary)]">
-                  当前页图片已被安全评级过滤
+                  {t.filteredTitle}
                 </div>
                 <div className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
-                  已从图源拉取到 {filteredOutCount} 张图片，但在「仅安全评级」模式下全部被隐藏。
+                  {t.filteredSubtitle(filteredOutCount)}
                 </div>
                 {onShowAllRatings && (
                   <button
@@ -130,7 +132,7 @@ export function MasonryWall({
                     onClick={onShowAllRatings}
                     className="mt-4 rounded-lg bg-pink-500/90 px-4 py-1.5 text-[12.5px] font-medium text-white shadow transition hover:bg-pink-500"
                   >
-                    切换为加载全部评级
+                    {t.showAllRatings}
                   </button>
                 )}
               </>
@@ -138,10 +140,10 @@ export function MasonryWall({
               <>
                 <ImageOff className="mb-3 h-10 w-10 text-[var(--text-muted)]" />
                 <div className="text-[15px] font-medium text-[var(--text-primary)]">
-                  {emptyTitle}
+                  {emptyTitle ?? t.emptyTitle}
                 </div>
                 <div className="mt-1.5 text-[12.5px] text-[var(--text-secondary)]">
-                  {emptySubtitle}
+                  {emptySubtitle ?? t.emptySubtitle}
                 </div>
               </>
             )}
@@ -166,6 +168,8 @@ export function MasonryWall({
                       : item.preview_src
                   }
                   isFavorite={favoriteSet.has(`${item.site}:${item.id}`)}
+                  favTitle={t.addFavorite}
+                  unfavTitle={t.removeFavorite}
                   onOpen={() => openLightbox(items, index)}
                   onToggleFavorite={() => void toggleFavorite(item)}
                 />
@@ -180,12 +184,12 @@ export function MasonryWall({
         {loading && (
           <div className="acrylic-pill flex items-center gap-2 rounded-full px-4 py-1.5 text-[12.5px] text-[var(--text-secondary)]">
             <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent-text)]" />
-            <span>正在加载更多图片…</span>
+            <span>{t.loadingMore}</span>
           </div>
         )}
         {!loading && !hasMore && items.length > 0 && onLoadMore && (
           <span className="text-[12px] text-[var(--text-muted)]">
-            已经到底啦 · 共 {items.length} 张
+            {t.endOfList(items.length)}
           </span>
         )}
       </div>
@@ -198,6 +202,8 @@ interface MasonryCardProps {
   aspectRatio: number;
   imgSrc: string;
   isFavorite: boolean;
+  favTitle: string;
+  unfavTitle: string;
   onOpen: () => void;
   onToggleFavorite: () => void;
 }
@@ -207,6 +213,8 @@ function MasonryCard({
   aspectRatio,
   imgSrc,
   isFavorite,
+  favTitle,
+  unfavTitle,
   onOpen,
   onToggleFavorite,
 }: MasonryCardProps) {
@@ -255,7 +263,7 @@ function MasonryCard({
               e.stopPropagation();
               onToggleFavorite();
             }}
-            title={isFavorite ? "取消收藏" : "加入收藏"}
+            title={isFavorite ? unfavTitle : favTitle}
             className="pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full bg-black/45 text-white/90 backdrop-blur-md transition hover:scale-110 hover:bg-black/65"
           >
             <Heart
