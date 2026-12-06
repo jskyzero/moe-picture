@@ -1,38 +1,80 @@
 # MoePicture
-[![Build Status](https://jskyzero.visualstudio.com/MoePicture/_apis/build/status/MoePicture-UWP-CI)](https://jskyzero.visualstudio.com/MoePicture/_build/latest?definitionId=1)
-[![CodeFactor](https://www.codefactor.io/repository/github/jskyzero/moepicture/badge)](https://www.codefactor.io/repository/github/jskyzero/moepicture)
-[![contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg?style=flat)](https://github.com/jskyzero/MoePicture/issues)
 
 Help you to get moe pictures more easily / 帮助您更好的获取二次元图片
 
-![](./MoePicture/Assets/source/MoePicture2.png)
+![](./assets/banner.png)
 
-## Overview
+> **v2.0 架构迁移说明**：本项目已由原 Windows UWP (C#/XAML) 完整迁移至 **Tauri v2 (Rust + React + TypeScript + Tailwind CSS)**，并完整保留了原有 Git 提交历史（原 UWP 终版代码已归档至 Git Tag [`archive/uwp`](../../tree/archive/uwp)）。
 
-> Recently update / 最近更新
+## 特性亮点
 
-![Recently update / 最近更新](https://user-images.githubusercontent.com/20439262/48274490-679aa380-e47e-11e8-8b70-5053864aa281.gif)
+- **五大 Booru 图源支持**：`Yande.re`、`Konachan`、`Danbooru`、`Gelbooru`、`Safebooru`，全量升级 HTTPS + 现代 JSON/XML 适配，内置连接池、防盗链 `Referer` 与并发限流。
+- **原生视窗亚克力半透（Windows DWM Vibrancy）**：
+  - 基于 Windows WebView2 DirectComposition 合成，支持 **Acrylic（亚克力）**、**Mica（云母）**、**Mica Alt（Tabbed）** 与 **Solid（纯色）** 实时切换。
+  - 支持 **深色 / 纯净雪白浅色** 主题、**亚克力蒙版浓度（通透度）实时调节** 及 **Fluent 物理磨砂微噪点纹理**。
+- **响应灵敏的瀑布流图墙**：
+  - 最短列均衡瀑布流布局，支持通过滑块实时调整卡片目标宽度（动态改变列数，超过 380px 自动拉取高清图）。
+  - 无限滚动分页、悬停缩放与标题遮罩、一键收藏。
+- **沉浸式大图预览（Lightbox）**：
+  - 半透磨砂全屏视窗蒙版，支持滚轮缩放 / 拖拽平移 / 双击还原、键盘 `←` / `→` / `Esc` 快捷切换。
+  - 支持「高清预览 / 无损原图」切换、底部毛玻璃标签抽屉（点击 Tag 一键搜索）、另存为原图、直接复制位图到剪贴板、在文件夹中定位与打开原站页面。
+- **个人图库与实用增强**：
+  - 本地收藏夹与浏览历史（自动持久化）。
+  - 自定义保存路径与缓存路径、一键重置默认路径、缓存空间统计与清理。
+  - 支持通用 **HTTP / SOCKS5 代理**，以及 Gelbooru / Danbooru 可选 API Key 认证。
+  - 实时 **性能监控面板**（内存、CPU、磁盘 I/O 与并发下载任务）。
 
-## Install / 安装
+## 项目结构
 
-+ [(Recommend): Release / (推荐): 发布](https://github.com/jskyzero/MoePicture/releases)
-+ [(Optional): Microsoft Store / (可选): 微软商店](https://www.microsoft.com/store/apps/9N7QLFKL7ZRH)
+前后端均按职责分层组织：
 
-> Due to the source image info's mistake, sexual images will appear and the new version can't submit to the store.
->
-> 由于图源图片分类设置不严格，会出现色情图片，新版本无法通过商店审核。
+```text
+MoePicture/
+├── assets/                   # 品牌图标与横幅资源
+├── src/                      # React + TypeScript 前端层
+│   ├── models/               # 领域模型与站点元数据
+│   ├── services/             # Tauri IPC 调用封装
+│   ├── stores/               # Zustand 全局状态管理
+│   ├── views/                # 页面级视图（如设置页）
+│   └── components/           # 可复用 UI 组件（标题栏、侧边栏、瀑布流、大图、监控等）
+└── src-tauri/                # Rust 桌面核心层
+    └── src/
+        ├── models/           # 序列化数据结构（Picture / AppConfig / Library 等）
+        ├── services/         # 核心服务（booru / cache / storage / monitor / vibrancy）
+        ├── commands/         # Tauri IPC 命令处理器
+        ├── lib.rs            # 应用装配与自定义 moepic:// 协议
+        └── main.rs           # 无控制台桌面入口
+```
 
+## 开发与构建
 
-## About / 关于
+### 环境要求
 
-Recommend read wiki / 推荐您阅读百科
+- [Node.js](https://nodejs.org/) (v20+)
+- [Rust Toolchain](https://rustup.rs/) (stable)
+- Windows 10/11（内置 WebView2） / macOS / Linux
 
-+ [Wiki / 百科](https://github.com/jskyzero/MoePicture/wiki)
-+ [Todo / 进度板](https://github.com/jskyzero/MoePicture/projects/1)
-+ [Privacy Policy / 隐私政策](https://jskyzero.github.io/MoePicture/2018/03/28/privacy_policy.html)
-+ [Thanks / 致谢](https://jskyzero.github.io/MoePicture/2017/06/18/thanks.html)
+### 本地开发
 
-## Reference / 参考
+```bash
+npm install
+npm run tauri dev
+```
 
-+ [MoePicture 网站](https://jskyzero.github.io/MoePicture/)
-+ [yande.re API 介绍](https://jskyzero.github.io/MoePicture/2017/05/12/API.html)
+### 构建安装包
+
+```bash
+npm run tauri build
+```
+
+### 运行后端单元测试
+
+```bash
+cargo test --manifest-path src-tauri/Cargo.toml
+```
+
+## 参考与历史
+
+- 原 UWP 版本归档标签：`archive/uwp`
+- [MoePicture 网站](https://jskyzero.github.io/MoePicture/)
+- [License](./LICENSE)
