@@ -4,7 +4,7 @@ Help you to get moe pictures more easily / 帮助您更好的获取二次元图�
 
 ![](./assets/banner.png)
 
-> **v2.0 架构**：基于 **Tauri v2 (Rust + React + TypeScript + Tailwind CSS)** 构建的现代桌面端二次元图源浏览器。
+> 基于 **Tauri v2 (Rust + React + TypeScript + Tailwind CSS)** 构建的现代桌面端二次元图源浏览器。
 
 ## 特性亮点
 
