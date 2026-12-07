@@ -4,14 +4,14 @@ Help you to get moe pictures more easily / 帮助您更好的获取二次元图�
 
 ![](./assets/banner.png)
 
-> **v2.0 架构迁移说明**：本项目已由原 Windows UWP (C#/XAML) 完整迁移至 **Tauri v2 (Rust + React + TypeScript + Tailwind CSS)**，并完整保留了原有 Git 提交历史（原 UWP 终版代码已归档至 Git Tag [`archive/uwp`](../../tree/archive/uwp)）。
+> **v2.0 架构**：基于 **Tauri v2 (Rust + React + TypeScript + Tailwind CSS)** 构建的现代桌面端二次元图源浏览器。
 
 ## 特性亮点
 
 - **五大 Booru 图源支持**：`Yande.re`、`Konachan`、`Danbooru`、`Gelbooru`、`Safebooru`，全量升级 HTTPS + 现代 JSON/XML 适配，内置连接池、防盗链 `Referer` 与并发限流。
 - **原生视窗亚克力半透（Windows DWM Vibrancy）**：
   - 基于 Windows WebView2 DirectComposition 合成，支持 **Acrylic（亚克力）**、**Mica（云母）** 与 **Solid（纯色）** 实时切换。
-  - 支持 **深色 / 浅色** 主题、**半透蒙版浓度调节** 与 **磨砂颗粒纹理**，以及 **简体中文 / 繁體中文 / English** 自动语言检测与切换。
+  - 支持 **跟随系统 / 深色 / 浅色** 主题、**半透蒙版浓度调节** 与 **磨砂颗粒纹理**，以及 **简体中文 / 繁體中文 / English** 自动语言检测与切换。
 - **响应灵敏的瀑布流图墙**：
   - 最短列均衡瀑布流布局，支持通过滑块实时调整卡片目标宽度（动态改变列数）。
   - 无限滚动分页、悬停缩放与标题遮罩、一键收藏。
@@ -86,8 +86,7 @@ cargo test --manifest-path src-backend/Cargo.toml
 
 推送 `v*` 标签或在 GitHub Actions 手动触发 `Release Windows Standalone`，将在 `windows-latest`（MSVC + 静态 CRT + 静态 `WebView2Loader`）自动构建无外部 DLL 依赖的单文件 `moe-picture-windows-x64.exe`。
 
-## 参考与历史
+## 参考
 
-- 原 UWP 版本归档标签：`archive/uwp`
 - [MoePicture 网站](https://jskyzero.github.io/moe-picture/)
 - [License](./LICENSE)
