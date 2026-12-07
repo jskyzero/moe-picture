@@ -1,12 +1,12 @@
 [package]
-name = "moepicture"
+name = "moe-picture"
 version = "2.0.0"
 description = "Help you to get moe pictures more easily"
 authors = ["jskyzero"]
 edition = "2021"
 
 [lib]
-name = "moepicture_lib"
+name = "moe_picture_lib"
 crate-type = ["rlib"]
 
 [build-dependencies]

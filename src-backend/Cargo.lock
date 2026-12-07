@@ -2149,7 +2149,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "moepicture"
+name = "moe-picture"
 version = "2.0.0"
 dependencies = [
  "chrono",

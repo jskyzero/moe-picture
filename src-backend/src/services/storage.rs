@@ -4,10 +4,23 @@ use std::fs;
 use std::path::PathBuf;
 
 fn app_config_dir() -> PathBuf {
-    let dir = directories::ProjectDirs::from("com", "jskyzero", "MoePicture")
+    let dir = directories::ProjectDirs::from("com", "jskyzero", "moe-picture")
         .map(|p| p.config_dir().to_path_buf())
-        .unwrap_or_else(|| std::env::temp_dir().join("MoePictureConfig"));
+        .unwrap_or_else(|| std::env::temp_dir().join("moe-picture-config"));
     let _ = fs::create_dir_all(&dir);
+
+    // One-time seamless migration from legacy "MoePicture" config directory if present
+    if let Some(legacy) = directories::ProjectDirs::from("com", "jskyzero", "MoePicture") {
+        let legacy_dir = legacy.config_dir();
+        for name in ["config.json", "library.json"] {
+            let dst = dir.join(name);
+            let src = legacy_dir.join(name);
+            if !dst.exists() && src.exists() {
+                let _ = fs::copy(&src, &dst);
+            }
+        }
+    }
+
     dir
 }
 

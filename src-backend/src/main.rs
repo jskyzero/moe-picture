@@ -1,5 +1,5 @@
 #![windows_subsystem = "windows"]
 
 fn main() {
-    moepicture_lib::run()
+    moe_picture_lib::run()
 }

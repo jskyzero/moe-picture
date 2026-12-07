@@ -50,19 +50,19 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path build/release | Out-Null
-          Copy-Item "build/rust/x86_64-pc-windows-msvc/release/moepicture.exe" "build/release/MoePicture-windows-x64.exe"
-          Get-Item "build/release/MoePicture-windows-x64.exe" | Select-Object Name, Length
+          Copy-Item "build/rust/x86_64-pc-windows-msvc/release/moe-picture.exe" "build/release/moe-picture-windows-x64.exe"
+          Get-Item "build/release/moe-picture-windows-x64.exe" | Select-Object Name, Length
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MoePicture-windows-x64
-          path: build/release/MoePicture-windows-x64.exe
+          name: moe-picture-windows-x64
+          path: build/release/moe-picture-windows-x64.exe
           if-no-files-found: error
 
       - name: Create GitHub Release (on v* tags)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: build/release/MoePicture-windows-x64.exe
+          files: build/release/moe-picture-windows-x64.exe
           generate_release_notes: true

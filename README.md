@@ -1,4 +1,4 @@
-# MoePicture
+# moe-picture
 
 Help you to get moe pictures more easily / 帮助您更好的获取二次元图片
 
@@ -29,7 +29,7 @@ Help you to get moe pictures more easily / 帮助您更好的获取二次元图�
 前后端按 `src-frontend/` 与 `src-backend/` 语义命名并分层组织，静态资源统一在 `assets/`，所有编译产物统一输出到 `build/`：
 
 ```text
-MoePicture/
+moe-picture/
 ├── .cargo/config.toml              # 统一 Cargo 输出目录至 build/rust，MSVC 静态 CRT 配置
 ├── .github/workflows/release.yml   # Windows MSVC 零 DLL 单文件自动发布工作流
 ├── assets/                         # 品牌与前端静态资源（Vite publicDir）
@@ -51,7 +51,7 @@ MoePicture/
 │       └── main.rs                 # 无控制台桌面入口
 └── build/                          # 统一构建产物目录（Git 忽略）
     ├── web/                        # Vite 前端构建产物
-    └── rust/                       # Cargo 构建产物（release/moepicture.exe）
+    └── rust/                       # Cargo 构建产物（release/moe-picture.exe）
 ```
 
 ## 开发与构建
@@ -72,7 +72,7 @@ npm run tauri dev
 ### 本地构建
 
 ```bash
-# 仅构建可执行文件（产物位于 build/rust/release/moepicture.exe）
+# 仅构建可执行文件（产物位于 build/rust/release/moe-picture.exe）
 npx tauri build --no-bundle
 ```
 
@@ -84,10 +84,10 @@ cargo test --manifest-path src-backend/Cargo.toml
 
 ### 云端单文件发布（GitHub Actions）
 
-推送 `v*` 标签或在 GitHub Actions 手动触发 `Release Windows Standalone`，将在 `windows-latest`（MSVC + 静态 CRT + 静态 `WebView2Loader`）自动构建无外部 DLL 依赖的单文件 `MoePicture-windows-x64.exe`。
+推送 `v*` 标签或在 GitHub Actions 手动触发 `Release Windows Standalone`，将在 `windows-latest`（MSVC + 静态 CRT + 静态 `WebView2Loader`）自动构建无外部 DLL 依赖的单文件 `moe-picture-windows-x64.exe`。
 
 ## 参考与历史
 
 - 原 UWP 版本归档标签：`archive/uwp`
-- [MoePicture 网站](https://jskyzero.github.io/MoePicture/)
+- [MoePicture 网站](https://jskyzero.github.io/moe-picture/)
 - [License](./LICENSE)

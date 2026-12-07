@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "MoePicture",
+  "productName": "moe-picture",
   "version": "2.0.0",
-  "identifier": "com.jskyzero.moepicture",
+  "identifier": "com.jskyzero.moe-picture",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",

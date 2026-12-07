@@ -147,10 +147,10 @@ pub fn default_folders() -> (String, String) {
         .or_else(|| {
             directories::BaseDirs::new().map(|b| b.home_dir().join("Pictures"))
         })
-        .unwrap_or_else(|| std::env::temp_dir().join("MoePicture"));
+        .unwrap_or_else(|| std::env::temp_dir().join("moe-picture"));
 
-    let save = pictures.join("MoePicture");
-    let cache = directories::ProjectDirs::from("com", "jskyzero", "MoePicture")
+    let save = pictures.join("moe-picture");
+    let cache = directories::ProjectDirs::from("com", "jskyzero", "moe-picture")
         .map(|p| p.cache_dir().to_path_buf())
         .unwrap_or_else(|| save.join(".Cache"));
 
