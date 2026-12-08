@@ -2,9 +2,12 @@
 
 Help you to get moe pictures more easily / 帮助您更好的获取二次元图片
 
-![](./assets/banner.png)
-
+<!-- ![](./assets/banner.png) -->
 > 基于 **Tauri v2 (Rust + React + TypeScript + Tailwind CSS)** 构建的现代桌面端二次元图源浏览器。
+
+![浅色主题瀑布流](./docs/screenshots/gallery-light.jpg)
+![大图预览](./docs/screenshots/lightbox.jpg)
+
 
 ## 特性亮点
 
@@ -23,20 +26,6 @@ Help you to get moe pictures more easily / 帮助您更好的获取二次元图�
   - 自定义保存路径与缓存路径、一键重置默认路径、缓存空间统计与清理。
   - 支持通用 **HTTP / SOCKS5 代理**，以及 Gelbooru / Danbooru 可选 API Key 认证。
   - 实时 **性能监控面板**（内存、CPU、磁盘 I/O 与并发下载任务）。
-
-## 界面预览
-
-### 深色主题 · 瀑布流图墙
-
-![深色主题瀑布流](./docs/screenshots/gallery-dark.jpg)
-
-### 浅色主题 · 瀑布流图墙
-
-![浅色主题瀑布流](./docs/screenshots/gallery-light.jpg)
-
-### 沉浸式大图预览（Lightbox）
-
-![大图预览](./docs/screenshots/lightbox.jpg)
 
 ## 项目结构
 
