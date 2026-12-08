@@ -24,6 +24,20 @@ Help you to get moe pictures more easily / 帮助您更好的获取二次元图�
   - 支持通用 **HTTP / SOCKS5 代理**，以及 Gelbooru / Danbooru 可选 API Key 认证。
   - 实时 **性能监控面板**（内存、CPU、磁盘 I/O 与并发下载任务）。
 
+## 界面预览
+
+### 深色主题 · 瀑布流图墙
+
+![深色主题瀑布流](./docs/screenshots/gallery-dark.jpg)
+
+### 浅色主题 · 瀑布流图墙
+
+![浅色主题瀑布流](./docs/screenshots/gallery-light.jpg)
+
+### 沉浸式大图预览（Lightbox）
+
+![大图预览](./docs/screenshots/lightbox.jpg)
+
 ## 项目结构
 
 前后端按 `src-frontend/` 与 `src-backend/` 语义命名并分层组织，静态资源统一在 `assets/`，所有编译产物统一输出到 `build/`：
@@ -33,6 +47,7 @@ moe-picture/
 ├── .cargo/config.toml              # 统一 Cargo 输出目录至 build/rust，MSVC 静态 CRT 配置
 ├── .github/workflows/release.yml   # Windows MSVC 零 DLL 单文件自动发布工作流
 ├── assets/                         # 品牌与前端静态资源（Vite publicDir）
+├── docs/screenshots/               # README 运行截图
 ├── src-frontend/                   # TypeScript + React 前端层
 │   ├── index.html                  # Vite HTML 入口
 │   ├── i18n/                       # 多语言（简体中文 / 繁體中文 / English + 自动检测）
@@ -85,8 +100,3 @@ cargo test --manifest-path src-backend/Cargo.toml
 ### 云端单文件发布（GitHub Actions）
 
 推送 `v*` 标签或在 GitHub Actions 手动触发 `Release Windows Standalone`，将在 `windows-latest`（MSVC + 静态 CRT + 静态 `WebView2Loader`）自动构建无外部 DLL 依赖的单文件 `moe-picture-windows-x64.exe`。
-
-## 参考
-
-- [MoePicture 网站](https://jskyzero.github.io/moe-picture/)
-- [License](./LICENSE)
